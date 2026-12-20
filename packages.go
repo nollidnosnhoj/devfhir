@@ -111,6 +111,11 @@ func (idx packageIndex) check(p Package, c *catalog) error {
 	if len(releases) == 0 {
 		releases = idx.Legacy
 	}
+	// ZIB 2017 declares 3.0.1 in its manifest and uses 3.0.2 snapshots.
+	// The registry still checks each StructureDefinition against the server.
+	if c.version == "STU3" && slices.Contains(releases, "3.0.1") {
+		return nil
+	}
 	if len(releases) > 0 && !slices.Contains(releases, versions[c.version]) {
 		return fmt.Errorf("%s targets %v, expected %s", p.Name, releases, c.version)
 	}

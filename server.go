@@ -20,6 +20,7 @@ var validID = regexp.MustCompile(`^[A-Za-z0-9.-]{1,64}$`)
 
 type Resource = map[string]any
 type Server struct {
+	supportedProfiles []string
 	Validator         Validator
 	dynamic           bool
 	ValidationMode    ValidationMode
@@ -109,6 +110,13 @@ func (s *Server) metadata() Resource {
 	rest := Resource{"mode": "server", "interaction": []Resource{{"code": "batch"}, {"code": "transaction"}}, "resource": resources}
 	statement := Resource{"resourceType": "CapabilityStatement", "status": "active", "date": "2026-01-01", "kind": "instance", "software": Resource{"name": "devfhir"}, "implementation": Resource{"description": "In-memory development server"}, "fhirVersion": versions[s.catalog.version], "format": []string{"json"}, "rest": []Resource{rest}}
 	if s.validationEnabled() && s.Version() == "STU3" {
+		if len(s.supportedProfiles) > 0 {
+			var profiles []Resource
+			for _, url := range s.supportedProfiles {
+				profiles = append(profiles, Resource{"reference": url})
+			}
+			statement["profile"] = profiles
+		}
 		rest["operation"] = []Resource{{"name": "validate", "definition": Resource{"reference": "http://hl7.org/fhir/OperationDefinition/Resource-validate"}}}
 	}
 	return statement

@@ -62,6 +62,11 @@ func (reg *registry) rules(root string, entries []Resource) ([]elementRule, erro
 			}
 			continue
 		}
+		if reg.catalog.version == "STU3" && strings.HasSuffix(stringField(fields, "path"), ".value") {
+			if base, _ := fields["base"].(Resource); stringField(base, "path") == "string.value" {
+				continue
+			}
+		}
 		e, rule, err := reg.parseRule(root, fields)
 		if err != nil {
 			return nil, err
@@ -144,7 +149,9 @@ func (reg *registry) parseRule(root string, fields Resource) (element, elementRu
 		if t.Code == "" {
 			return e, rule, fmt.Errorf("%s: missing type code", e.Path)
 		}
-		rule.types = append(rule.types, t.Code)
+		if !slices.Contains(rule.types, t.Code) {
+			rule.types = append(rule.types, t.Code)
+		}
 	}
 	for key, value := range fields {
 		if strings.HasPrefix(key, "pattern") {

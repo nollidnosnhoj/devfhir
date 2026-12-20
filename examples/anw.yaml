@@ -1,0 +1,21 @@
+server:
+  fhirVersion: STU3
+validation:
+  mode: strict
+  packages:
+    - name: nictiz.fhir.nl.stu3.zib2017
+      version: "2.4.0"
+  directories: [anw]
+  supportedProfiles:
+    - http://nictiz.nl/fhir/StructureDefinition/zib-PulseRate
+    - http://nictiz.nl/fhir/StructureDefinition/zib-BloodPressure
+    - http://nictiz.nl/fhir/StructureDefinition/zib-BodyTemperature
+    - http://nictiz.nl/fhir/StructureDefinition/zib-BodyHeight
+    - http://nictiz.nl/fhir/StructureDefinition/zib-BodyWeight
+    - http://nictiz.nl/fhir/StructureDefinition/zib-Respiration
+    - https://nuts.nl/fhir/StructureDefinition/nl-core-nursingreport
+    - http://nictiz.nl/fhir/StructureDefinition/zib-LivingSituation
+    - http://nictiz.nl/fhir/StructureDefinition/zib-Alert
+    - http://nictiz.nl/fhir/StructureDefinition/zib-AdvanceDirective
+    - http://nictiz.nl/fhir/StructureDefinition/zib-AllergyIntolerance
+    - http://nuts.nl/fhir/StructureDefinition/nl-time-charge-item

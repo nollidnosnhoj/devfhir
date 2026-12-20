@@ -139,6 +139,24 @@ docker run --rm -p 127.0.0.1:8080:8080 \
   -v devfhir-cache:/cache devfhir -config /config.yaml
 ```
 
+### Dutch ANW Bronhouder v1.1.0
+
+Run `go run ./cmd/devfhir -config examples/anw.yaml` for the [ANW Bronhouder capability statement](https://nuts-foundation.github.io/nl-anw-ig/en/CapabilityStatement-ANWBronhouderCapabilityStatement-v1.1.0.html). This statement uses FHIR STU3 (3.0.2). The [example configuration](examples/anw.yaml) loads all 12 profile URLs at startup and advertises them in `GET /metadata` under `profile`.
+
+- Ten Nictiz definitions come from [ZIB 2017 version 2.4.0](https://simplifier.net/packages/nictiz.fhir.nl.stu3.zib2017/2.4.0). Its manifest lists 3.0.1 and its definitions use 3.0.2. This version includes the practitioner-role extension needed by the profiles.
+- The two Nuts definitions are local test profiles. [Nursing report](examples/anw/nursing-report.json) models the fixed status, SNOMED coding, title extension, subject, date, performer and string value from the [published nursing report](https://simplifier.net/anw/nl-core-nursingreport). [Time registration](examples/anw/time-charge.json) applies the four mandatory fields in the [ANW time-registration guide](https://github.com/nuts-foundation/nl-anw-ig/blob/main/input/pagecontent/technical-implementation-time-registration.md). Use the [STU3 occurrence choice](https://hl7.org/fhir/STU3/chargeitem.html), for example `occurrenceDateTime`. The guide's example spells it `occurence`.
+
+Set `meta.profile` on writes to select a profile for strict validation and make the resource searchable by that URL. The STU3 `validation.supportedProfiles` list advertises alternatives. Only `validation.profiles` applies mandatory defaults to every resource of a type. For example, a pulse rate and a blood pressure are both Observations with different constraints.
+
+```sh
+curl -G http://127.0.0.1:8080/Observation \
+  --data-urlencode 'patient=test' \
+  --data-urlencode '_profile=http://nictiz.nl/fhir/StructureDefinition/zib-PulseRate' \
+  --data-urlencode '_sort=-date' --data-urlencode '_count=5'
+```
+
+Run `DEVFHIR_TEST_ANW=1 go test -count=1 ./cmd/devfhir -run TestANW` to test strict writes, profile searches, sorting, paging and Patient and ValueSet reads. This uses the package cache and downloads missing dependencies. The example covers profile testing and does not implement Nuts authorization or certify full ANW conformance.
+
 ### Dutch NL Core Patient
 
 Run the [NL Core configuration](examples/nl-core.yaml) to validate R4 Patients against the Nictiz `nl-core-Patient` profile from `nictiz.fhir.nl.r4.nl-core` version `0.12.1-beta.1`.

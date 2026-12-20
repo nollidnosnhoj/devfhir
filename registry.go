@@ -55,8 +55,11 @@ func (r *registry) read(file string) ([]byte, error) {
 
 // ConfigureValidation installs either a native registry or an external validator before serving.
 func (s *Server) ConfigureValidation(dirs []string, defaults map[string][]string, cfg PackageConfig, opts ValidationOptions) error {
+	if len(opts.SupportedProfiles) > 0 && s.Version() != "STU3" {
+		return fmt.Errorf("supportedProfiles currently requires STU3")
+	}
 	if opts.External != "" {
-		if opts.Dynamic || opts.FHIRPath || opts.Terminology != "" || len(dirs)+len(cfg.Packages) > 0 {
+		if opts.Dynamic || opts.FHIRPath || opts.Terminology != "" || len(dirs)+len(cfg.Packages)+len(opts.SupportedProfiles) > 0 {
 			return fmt.Errorf("externalValidator requires a separate configuration without native validation options")
 		}
 		remote, err := newService(opts.External, s.Client)
@@ -65,6 +68,7 @@ func (s *Server) ConfigureValidation(dirs []string, defaults map[string][]string
 		}
 		s.Validator = remote
 		s.Profiles = defaults
+		s.supportedProfiles = nil
 		s.dynamic = false
 		return nil
 	}
@@ -113,6 +117,7 @@ func (s *Server) ConfigureValidation(dirs []string, defaults map[string][]string
 	if !opts.Dynamic && len(local) == 0 && len(cfg.Packages) == 0 {
 		return fmt.Errorf("no JSON StructureDefinitions found in validation directories")
 	}
+	local = append(local, opts.SupportedProfiles...)
 	for _, u := range local {
 		if _, err := r.compile(u); err != nil {
 			return err
@@ -130,6 +135,7 @@ func (s *Server) ConfigureValidation(dirs []string, defaults map[string][]string
 		}
 	}
 	r.local = local
+	s.supportedProfiles = opts.SupportedProfiles
 	s.dynamic = opts.Dynamic
 	s.Validator = r
 	s.Profiles = defaults
@@ -173,6 +179,10 @@ func (r *registry) compile(url string) (*profile, error) {
 	elements := sd.Snapshot.Element
 	assignSliceIDs(elements)
 	assignSliceIDs(sd.Differential.Element)
+	if r.catalog.version == "STU3" {
+		normalizeSTU3(elements)
+		normalizeSTU3(sd.Differential.Element)
+	}
 	if len(elements) == 0 {
 		var inherited []Resource
 		base := sd.BaseDefinition

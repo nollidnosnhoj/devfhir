@@ -14,10 +14,11 @@ import (
 
 // ValidationOptions controls optional validation features. URLs are trusted FHIR base URLs.
 type ValidationOptions struct {
-	FHIRPath    bool   `yaml:"fhirPath"`
-	Dynamic     bool   `yaml:"dynamic"`
-	External    string `yaml:"externalValidator"`
-	Terminology string `yaml:"terminologyServer"`
+	SupportedProfiles []string `yaml:"supportedProfiles"`
+	FHIRPath          bool     `yaml:"fhirPath"`
+	Dynamic           bool     `yaml:"dynamic"`
+	External          string   `yaml:"externalValidator"`
+	Terminology       string   `yaml:"terminologyServer"`
 }
 
 type service struct {

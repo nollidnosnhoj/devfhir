@@ -1,0 +1,27 @@
+{
+  "resourceType": "StructureDefinition",
+  "url": "https://nuts.nl/fhir/StructureDefinition/nl-core-nursingreport",
+  "name": "ANWNursingReport",
+  "status": "draft",
+  "fhirVersion": "3.0.2",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Observation",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Observation",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {"path":"Observation.extension","slicing":{"discriminator":[{"type":"value","path":"url"}],"rules":"open"}},
+      {"path":"Observation.extension","sliceName":"title","max":"1","type":[{"code":"Extension"}]},
+      {"path":"Observation.extension.url","min":1,"fixedUri":"https://nuts.nl/fhir/StructureDefinition/nl-core-nursingreport/title"},
+      {"path":"Observation.extension.value[x]","min":1,"max":"1","type":[{"code":"string"}]},
+      {"path":"Observation.status","fixedCode":"registered"},
+      {"path":"Observation.code.coding.system","fixedUri":"http://snomed.info/sct"},
+      {"path":"Observation.code.coding.code","fixedCode":"11591000146107"},
+      {"path":"Observation.subject","min":1},
+      {"path":"Observation.effective[x]","min":1,"type":[{"code":"dateTime"}]},
+      {"path":"Observation.performer","min":1,"max":"1"},
+      {"path":"Observation.value[x]","type":[{"code":"string"}]}
+    ]
+  }
+}
