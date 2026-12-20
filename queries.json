@@ -1,0 +1,7 @@
+{
+  "active-patients": {
+    "type": "Patient",
+    "params": {"active": "true"},
+    "rename": {"surname": "family"}
+  }
+}
