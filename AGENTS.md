@@ -4,7 +4,7 @@ This guide applies to the whole repository. devfhir is a small, in-memory JSON F
 
 ## Getting started
 
-Use Go 1.24.1 or newer. Run commands from the repository root.
+Use Go 1.27.0 or newer. Run commands from the repository root.
 
 ```sh
 go run ./cmd/devfhir -config config.example.yaml

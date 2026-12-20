@@ -1,0 +1,19 @@
+[tools]
+go = "1.27"
+
+[tasks.dev]
+description = "Start devfhir with the example configuration"
+run = "go run ./cmd/devfhir -config config.example.yaml"
+
+[tasks.test]
+description = "Run all ordinary tests with the race detector"
+run = "go test -race -count=1 ./..."
+
+[tasks.vet]
+description = "Run Go static analysis"
+run = "go vet ./..."
+
+[tasks.check]
+description = "Run tests, vet, and check the working diff for whitespace errors"
+depends = ["test", "vet"]
+run = "git diff --check"

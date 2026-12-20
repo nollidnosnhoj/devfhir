@@ -1,6 +1,6 @@
 # devfhir
 
-A Go 1.24.1+ JSON FHIR server for small, synthetic test datasets. Run from this directory.
+A Go 1.27.0+ JSON FHIR server for small, synthetic test datasets. Run from this directory.
 
 ```sh
 go run ./cmd/devfhir -queries queries.json
@@ -18,6 +18,18 @@ curl "$base/Patient?_query=active-patients&surname=Le"
 curl "$base/Patient/_search" -d 'given=alex&_count=10'
 curl "$base/Patient/p1/_history"
 ```
+
+## Local development with mise
+
+If you use mise, install Go 1.27 and start the server with `config.example.yaml`.
+
+```sh
+mise trust
+mise install go
+mise run dev
+```
+
+Run `mise run check` to run the race tests, Go vet and `git diff --check`. You can also run `mise run test` or `mise run vet` separately.
 
 ## Select a release
 

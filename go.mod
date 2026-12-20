@@ -1,6 +1,6 @@
 module example.com/devfhir
 
-go 1.24.1
+go 1.27.0
 
 require (
 	github.com/gofhir/fhirpath v1.16.8
