@@ -21,6 +21,14 @@ type Query struct {
 }
 
 func (s *Server) search(w http.ResponseWriter, r *http.Request, typ, base string) {
+	if err := r.ParseForm(); err != nil {
+		fail(w, 400, err.Error())
+		return
+	}
+	if r.Method == "POST" && !strings.HasPrefix(r.Header.Get("Content-Type"), "application/x-www-form-urlencoded") {
+		fail(w, 400, "Use form-encoded search parameters")
+		return
+	}
 	q := r.Form
 	var handler Handler
 	if names, ok := q["_query"]; ok {

@@ -2,6 +2,7 @@ package devfhir
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -15,6 +16,18 @@ import (
 type bundleResponse struct {
 	*httptest.ResponseRecorder
 	findings Resource
+}
+
+type bundleContextKey struct{}
+
+type bundleContext struct {
+	tx       *memdb.Txn
+	assigned string
+}
+
+func bundleState(r *http.Request) bundleContext {
+	state, _ := r.Context().Value(bundleContextKey{}).(bundleContext)
+	return state
 }
 
 type bundleEntry struct {
@@ -75,7 +88,8 @@ func (s *Server) bundle(w http.ResponseWriter, r *http.Request) {
 	for _, e := range input.Entry {
 		rewrite(e.Resource, refs)
 		data, _ := json.Marshal(e.Resource)
-		child := r.Clone(r.Context())
+		state := bundleContext{tx: tx, assigned: e.id}
+		child := r.Clone(context.WithValue(r.Context(), bundleContextKey{}, state))
 		child.Method = e.Request.Method
 		child.URL.Path = "/" + e.Request.URL
 		child.URL.RawQuery = ""
@@ -84,7 +98,7 @@ func (s *Server) bundle(w http.ResponseWriter, r *http.Request) {
 		child.Header.Set("If-None-Exist", e.Request.IfNoneExist)
 		child.Body = io.NopCloser(bytes.NewReader(data))
 		result := &bundleResponse{ResponseRecorder: httptest.NewRecorder()}
-		s.interact(result, child, tx, e.id)
+		s.ServeHTTP(result, child)
 		if tx != nil && result.Code >= 400 {
 			send(w, result.Code, json.RawMessage(result.Body.Bytes()))
 			return
