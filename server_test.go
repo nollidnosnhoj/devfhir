@@ -61,9 +61,9 @@ func TestReleases(t *testing.T) {
 }
 func TestNamed(t *testing.T) {
 	s := New()
-	s.Queries["active"] = Query{Type: "Patient", Params: map[string]string{"active": "true"}, Rename: map[string]string{"surname": "family"}}
-	s.Handlers["custom"] = func(ctx context.Context, v, typ string, q url.Values) (url.Values, error) {
-		return url.Values{"family": {q.Get("surname")}, "active": {"true"}}, nil
+	s.ConfiguredQueries["active"] = Query{Type: "Patient", Params: map[string]string{"active": "true"}, Rename: map[string]string{"surname": "family"}}
+	s.Queries["custom"] = func(ctx context.Context, db *DB, v, typ string, q url.Values) ([]Resource, error) {
+		return db.Search(typ, url.Values{"family": {q.Get("surname")}, "active": {"true"}})
 	}
 	for _, val := range []string{"false", "true"} {
 		call(t, s, "POST", "/r4/Patient", `{"resourceType":"Patient","name":[{"family":"Lee"}],"active":`+val+"}", 201)
@@ -81,9 +81,9 @@ func TestNamed(t *testing.T) {
 		send(w, 200, Resource{"resourceType": "Bundle", "type": "searchset", "total": 7})
 	}))
 	defer upstream.Close()
-	cfg := s.Queries["active"]
+	cfg := s.ConfiguredQueries["active"]
 	cfg.Endpoint = upstream.URL + "/Patient"
-	s.Queries["remote"] = cfg
+	s.ConfiguredQueries["remote"] = cfg
 	if call(t, s, "GET", "/r4/Patient?_query=remote&surname=Lee", "", 200)["total"] != float64(7) {
 		t.Fatal("proxy")
 	}

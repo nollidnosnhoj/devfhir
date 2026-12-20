@@ -45,24 +45,41 @@ To proxy a query, add an endpoint pointing at a trusted type search URL. For exa
 
 The proxy sends a GET with the mapped parameters. Query keys already present in the endpoint take precedence. It returns the upstream JSON and status, including upstream paging URLs. It does not forward inbound credentials or follow redirects. The endpoint is shared by all three releases, so use a compatible upstream. The default timeout is 10 seconds and the response limit is 16 MiB.
 
-For Go extensions, register handlers before serving. A handler takes precedence over configuration and receives parameters without _query. It can use custom logic to build local filters. Returning an error produces a 400 OperationOutcome.
+### Go handlers
+
+Register handlers on the server before serving. Go handlers in `s.Queries` take precedence over entries in `s.ConfiguredQueries` with the same name. It receives a read-only database snapshot for the requested release and a copy of the request parameters without `_query`. Use the snapshot only during the call. Each returned document is a deep copy, so edits made by the handler stay local to the response.
+
+- `db.Get("Patient", id)` returns a resource and a boolean indicating whether it exists.
+- `db.All("Observation")` returns all current observations.
+- `db.Search("Patient", url.Values{"active": {"true"}})` runs local FHIR filters and returns resources and an error.
+
+For example, `GET /r4/Patient?_query=by-domain&domain=example.org` finds patients by email domain.
 
 ```go
 s := devfhir.New()
-s.Handlers["born-in"] = func(ctx context.Context, release, typ string, q url.Values) (url.Values, error) {
-    year := q.Get("year")
-    if typ != "Patient" || len(year) != 4 {
-        return nil, fmt.Errorf("expected Patient and a four-digit year")
+s.Queries["by-domain"] = func(ctx context.Context, db *devfhir.DB, release, typ string, q url.Values) ([]devfhir.Resource, error) {
+    domain := strings.ToLower(q.Get("domain"))
+    if typ != "Patient" || domain == "" {
+        return nil, fmt.Errorf("expected Patient and a domain")
     }
-    if _, err := time.Parse("2006", year); err != nil {
-        return nil, err
+    var matches []devfhir.Resource
+    for _, patient := range db.All("Patient") {
+        contacts, _ := patient["telecom"].([]any)
+        for _, item := range contacts {
+            contact, _ := item.(devfhir.Resource)
+            value, _ := contact["value"].(string)
+            if contact["system"] == "email" && strings.HasSuffix(strings.ToLower(value), "@"+domain) {
+                matches = append(matches, patient)
+                break
+            }
+        }
     }
-    q.Del("year")
-    q.Set("birthdate", year)
-    return q, nil
+    return matches, nil
 }
 log.Fatal(http.ListenAndServe("127.0.0.1:8080", s))
 ```
+
+Handlers own all filtering. Return the full set of matches with the requested resourceType and a valid id on each resource. The server applies sorting, paging, summary and inclusion controls and builds the searchset Bundle. Paging links preserve the named query and its original parameters. Returning an error produces a 400 OperationOutcome. A malformed result with a missing or invalid ID or the wrong resource type produces a 500 OperationOutcome.
 
 ## Scope and verification
 

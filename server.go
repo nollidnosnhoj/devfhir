@@ -31,10 +31,10 @@ func init() {
 
 type Resource = map[string]any
 type Server struct {
-	db       *memdb.MemDB
-	Queries  map[string]Query
-	Handlers map[string]Handler
-	Client   *http.Client
+	db                *memdb.MemDB
+	ConfiguredQueries map[string]Query
+	Queries           map[string]Handler
+	Client            *http.Client
 }
 type revision struct {
 	Body   Resource
@@ -53,7 +53,7 @@ func New() *Server {
 	if err != nil {
 		panic(err)
 	}
-	return &Server{db: db, Queries: map[string]Query{}, Handlers: map[string]Handler{}, Client: &http.Client{Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	return &Server{db: db, ConfiguredQueries: map[string]Query{}, Queries: map[string]Handler{}, Client: &http.Client{Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 }
 func outcome(code, msg string) Resource {
 	return Resource{"resourceType": "OperationOutcome", "issue": []Resource{{"severity": "error", "code": code, "diagnostics": msg}}}

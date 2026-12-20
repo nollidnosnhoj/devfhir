@@ -1,7 +1,6 @@
 package devfhir
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -21,27 +20,19 @@ type Query struct {
 	Rename   map[string]string `json:"rename,omitempty"`
 }
 
-// Handler returns the effective local search parameters for a named query.
-type Handler func(ctx context.Context, release, resourceType string, params url.Values) (url.Values, error)
-
 func (s *Server) search(w http.ResponseWriter, r *http.Request, v, typ, base string) {
 	q := r.Form
+	var handler Handler
 	if names, ok := q["_query"]; ok {
 		if len(names) != 1 || names[0] == "" {
 			fail(w, 400, "Expected one query name")
 			return
 		}
 		name := names[0]
-		q.Del("_query")
-		if fn := s.Handlers[name]; fn != nil {
-			var err error
-			q, err = fn(r.Context(), v, typ, q)
-			if err != nil {
-				fail(w, 400, err.Error())
-				return
-			}
-		} else {
-			cfg, found := s.Queries[name]
+		handler = s.Queries[name]
+		if handler == nil {
+			q.Del("_query")
+			cfg, found := s.ConfiguredQueries[name]
 			if !found || cfg.Type != typ {
 				fail(w, 400, "Unknown named query for "+typ)
 				return
@@ -80,15 +71,9 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, v, typ, base str
 		case "_count", "_offset", "_sort", "_summary", "_format", "_pretty", "_total":
 			continue
 		}
-		code, mod, _ := strings.Cut(k, ":")
-		spec := parameter(v, typ, code)
-		if spec == nil || !modifier(spec[0], mod) {
-			fail(w, 400, "Unsupported search parameter "+k)
-			return
-		}
-		for _, val := range vals {
-			if val == "" || mod == "missing" && val != "true" && val != "false" {
-				fail(w, 400, "Invalid value for "+k)
+		if handler == nil {
+			if err := validateFilter(v, typ, k, vals); err != nil {
+				fail(w, 400, err.Error())
 				return
 			}
 		}
@@ -110,11 +95,30 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, v, typ, base str
 	}
 	tx := s.db.Txn(false)
 	defer tx.Abort()
+	db := &DB{tx: tx, release: v}
 	var matches []Resource
-	for _, doc := range scan(tx, v+"/"+typ+"/") {
-		if b := doc.latest().Body; b != nil && matchesAll(v, typ, b, q) {
-			matches = append(matches, b)
+	if handler == nil {
+		matches = db.find(typ, q)
+	} else {
+		params := url.Values{}
+		for k, vals := range q {
+			if k != "_query" {
+				params[k] = append([]string(nil), vals...)
+			}
 		}
+		results, err := handler(r.Context(), db, v, typ, params)
+		if err != nil {
+			fail(w, 400, err.Error())
+			return
+		}
+		for _, b := range results {
+			id, _ := b["id"].(string)
+			if b["resourceType"] != typ || !validID.MatchString(id) || id == "." || id == ".." {
+				fail(w, 500, "Named query returned an invalid "+typ+" resource")
+				return
+			}
+		}
+		matches = append([]Resource(nil), results...)
 	}
 	if order := q.Get("_sort"); order != "" {
 		code := strings.TrimPrefix(order, "-")

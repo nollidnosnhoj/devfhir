@@ -21,7 +21,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		if err = json.Unmarshal(data, &s.Queries); err != nil {
+		if err = json.Unmarshal(data, &s.ConfiguredQueries); err != nil {
 			log.Fatal(err)
 		}
 	}
