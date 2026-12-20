@@ -1,0 +1,8 @@
+*
+!go.mod
+!go.sum
+!*.go
+!catalog.json
+!cmd/
+!cmd/devfhir/
+!cmd/devfhir/*.go

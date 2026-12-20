@@ -19,6 +19,22 @@ curl "$base/Patient/_search" -d 'given=alex&_count=10'
 curl "$base/Patient/p1/_history"
 ```
 
+## Docker
+
+Build from the repository root and publish the server only on localhost.
+
+```sh
+docker build -t devfhir .
+docker run --rm -p 127.0.0.1:8080:8080 devfhir
+```
+
+The image runs as UID 65532. Named query configuration stays outside the image. To run with the sample queries, mount a file readable by that UID.
+
+```sh
+docker run --rm -p 127.0.0.1:8080:8080 \
+  -v "$PWD/queries.json:/queries.json:ro" devfhir -queries /queries.json
+```
+
 ## Supported interactions
 
 - POST Type, GET/PUT/DELETE Type/id, GET Type/id/_history/version, and GET Type[/id]/_history. PUT requires the body ID to match. POST assigns an ID. Writes maintain meta.versionId and meta.lastUpdated. Use If-Match for optimistic locking.
