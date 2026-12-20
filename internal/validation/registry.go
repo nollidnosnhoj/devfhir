@@ -1,9 +1,10 @@
-package devfhir
+package validation
 
 import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -17,7 +18,7 @@ type registry struct {
 	local       []string
 	fhirPath    bool
 	terminology *service
-	catalog     *catalog
+	release     Release
 	files       map[string]string
 	mu          sync.Mutex // protects lazy compilation, compiled profiles are immutable
 	compiled    map[string]*profile
@@ -35,16 +36,15 @@ func (r *registry) register(f canonical, path string) {
 	}
 }
 
-func (s *Server) LoadProfiles(dirs []string, defaults map[string][]string) error {
-	return s.LoadValidation(dirs, defaults, PackageConfig{})
-}
-
-// LoadValidation installs a complete validation registry before the server starts.
-func (s *Server) LoadValidation(dirs []string, defaults map[string][]string, cfg PackageConfig) error {
-	return s.ConfigureValidation(dirs, defaults, cfg, ValidationOptions{})
-}
-func newRegistry(c *catalog) *registry {
-	return &registry{memory: map[string][]byte{}, catalog: c, files: map[string]string{}, compiled: map[string]*profile{}, building: map[string]bool{}, sets: map[string]*codeSet{}}
+func newRegistry(c Release) *registry {
+	return &registry{
+		release:  c,
+		memory:   map[string][]byte{},
+		files:    map[string]string{},
+		compiled: map[string]*profile{},
+		building: map[string]bool{},
+		sets:     map[string]*codeSet{},
+	}
 }
 func (r *registry) read(file string) ([]byte, error) {
 	if data, ok := r.memory[file]; ok {
@@ -53,37 +53,33 @@ func (r *registry) read(file string) ([]byte, error) {
 	return os.ReadFile(file)
 }
 
-// ConfigureValidation installs either a native registry or an external validator before serving.
-func (s *Server) ConfigureValidation(dirs []string, defaults map[string][]string, cfg PackageConfig, opts ValidationOptions) error {
-	if len(opts.SupportedProfiles) > 0 && s.Version() != "STU3" {
-		return fmt.Errorf("supportedProfiles currently requires STU3")
+// New prepares a validator without touching the running HTTP server.
+func New(release Release, client *http.Client, dirs []string, defaults map[string][]string, cfg PackageConfig, opts ValidationOptions) (Validator, error) {
+	if len(opts.SupportedProfiles) > 0 && release.Name != "STU3" {
+		return nil, fmt.Errorf("supportedProfiles currently requires STU3")
 	}
 	if opts.External != "" {
 		if opts.Dynamic || opts.FHIRPath || opts.Terminology != "" || len(dirs)+len(cfg.Packages)+len(opts.SupportedProfiles) > 0 {
-			return fmt.Errorf("externalValidator requires a separate configuration without native validation options")
+			return nil, fmt.Errorf("externalValidator requires a separate configuration without native validation options")
 		}
-		remote, err := newService(opts.External, s.Client)
+		remote, err := newService(opts.External, client)
 		if err != nil {
-			return err
+			return nil, err
 		}
-		s.Validator = remote
-		s.Profiles = defaults
-		s.supportedProfiles = nil
-		s.dynamic = false
-		return nil
+		return remote, nil
 	}
-	r := newRegistry(s.catalog)
+	r := newRegistry(release)
 	r.fhirPath = opts.FHIRPath
 	var err error
-	r.terminology, err = newService(opts.Terminology, s.Client)
+	r.terminology, err = newService(opts.Terminology, client)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	var local []string
 	for _, dir := range dirs {
 		files, err := os.ReadDir(dir)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		for _, f := range files {
 			if f.IsDir() || !strings.EqualFold(filepath.Ext(f.Name()), ".json") {
@@ -92,54 +88,50 @@ func (s *Server) ConfigureValidation(dirs []string, defaults map[string][]string
 			path := filepath.Join(dir, f.Name())
 			data, err := os.ReadFile(path)
 			if err != nil {
-				return err
+				return nil, err
 			}
 			var item canonical
 			if json.Unmarshal(data, &item) != nil || item.URL == "" {
-				return fmt.Errorf("%s: expected a JSON conformance resource with url", path)
+				return nil, fmt.Errorf("%s: expected a JSON conformance resource with url", path)
 			}
 			switch item.ResourceType {
 			case "StructureDefinition":
 				local = append(local, item.URL)
 			case "ValueSet", "CodeSystem":
 			default:
-				return fmt.Errorf("%s: unsupported resource %s", path, item.ResourceType)
+				return nil, fmt.Errorf("%s: unsupported resource %s", path, item.ResourceType)
 			}
 			if r.files[item.ResourceType+" "+item.URL] != "" {
-				return fmt.Errorf("%s: duplicate canonical %s", path, item.URL)
+				return nil, fmt.Errorf("%s: duplicate canonical %s", path, item.URL)
 			}
 			r.register(item, path)
 		}
 	}
 	if err := cfg.install(r); err != nil {
-		return err
+		return nil, err
 	}
 	if !opts.Dynamic && len(local) == 0 && len(cfg.Packages) == 0 {
-		return fmt.Errorf("no JSON StructureDefinitions found in validation directories")
+		return nil, fmt.Errorf("no JSON StructureDefinitions found in validation directories")
 	}
 	local = append(local, opts.SupportedProfiles...)
 	for _, u := range local {
 		if _, err := r.compile(u); err != nil {
-			return err
+			return nil, err
 		}
 	}
 	for typ, urls := range defaults {
 		for _, u := range urls {
 			p, err := r.compile(u)
 			if err != nil {
-				return err
+				return nil, err
 			}
-			if p.typ != typ || s.catalog.resources[typ] == nil {
-				return fmt.Errorf("no matching %s profile %q", typ, u)
+			if p.typ != typ || !release.HasResource(typ) {
+				return nil, fmt.Errorf("no matching %s profile %q", typ, u)
 			}
 		}
 	}
 	r.local = local
-	s.supportedProfiles = opts.SupportedProfiles
-	s.dynamic = opts.Dynamic
-	s.Validator = r
-	s.Profiles = defaults
-	return nil
+	return r, nil
 }
 
 type definition struct {
@@ -170,16 +162,16 @@ func (r *registry) compile(url string) (*profile, error) {
 	if err = d.Decode(&sd); err != nil {
 		return nil, err
 	}
-	if sd.Kind != "complex-type" && !knownDatatype(sd.Type) && r.catalog.resources[sd.Type] == nil {
+	if sd.Kind != "complex-type" && !knownDatatype(sd.Type) && !r.release.HasResource(sd.Type) {
 		return nil, fmt.Errorf("%s: unsupported type %s", url, sd.Type)
 	}
-	if sd.FHIRVersion != "" && sd.FHIRVersion != versions[r.catalog.version] {
-		return nil, fmt.Errorf("%s: FHIR %s does not match %s", url, sd.FHIRVersion, r.catalog.version)
+	if sd.FHIRVersion != "" && sd.FHIRVersion != r.release.Version {
+		return nil, fmt.Errorf("%s: FHIR %s does not match %s", url, sd.FHIRVersion, r.release.Name)
 	}
 	elements := sd.Snapshot.Element
 	assignSliceIDs(elements)
 	assignSliceIDs(sd.Differential.Element)
-	if r.catalog.version == "STU3" {
+	if r.release.Name == "STU3" {
 		normalizeSTU3(elements)
 		normalizeSTU3(sd.Differential.Element)
 	}

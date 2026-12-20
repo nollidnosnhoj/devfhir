@@ -3,6 +3,7 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY *.go ./
+COPY internal/validation/ ./internal/validation/
 COPY catalogs/ ./catalogs/
 COPY cmd/devfhir/ ./cmd/devfhir/
 RUN mkdir /cache

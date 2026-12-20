@@ -1,4 +1,4 @@
-package devfhir
+package validation
 
 import (
 	"archive/tar"
@@ -85,7 +85,7 @@ func (cfg PackageConfig) install(r *registry) error {
 		if err != nil {
 			return fmt.Errorf("%s: %w", key, err)
 		}
-		if err := idx.check(p, r.catalog); err != nil {
+		if err := idx.check(p, r.release); err != nil {
 			return err
 		}
 		for i, f := range idx.Files {
@@ -103,7 +103,7 @@ func (cfg PackageConfig) install(r *registry) error {
 	return nil
 }
 
-func (idx packageIndex) check(p Package, c *catalog) error {
+func (idx packageIndex) check(p Package, c Release) error {
 	if idx.Name != p.Name || idx.Version != p.Version {
 		return fmt.Errorf("manifest does not match %s#%s", p.Name, p.Version)
 	}
@@ -113,11 +113,11 @@ func (idx packageIndex) check(p Package, c *catalog) error {
 	}
 	// ZIB 2017 declares 3.0.1 in its manifest and uses 3.0.2 snapshots.
 	// The registry still checks each StructureDefinition against the server.
-	if c.version == "STU3" && slices.Contains(releases, "3.0.1") {
+	if c.Name == "STU3" && slices.Contains(releases, "3.0.1") {
 		return nil
 	}
-	if len(releases) > 0 && !slices.Contains(releases, versions[c.version]) {
-		return fmt.Errorf("%s targets %v, expected %s", p.Name, releases, c.version)
+	if len(releases) > 0 && !slices.Contains(releases, c.Version) {
+		return fmt.Errorf("%s targets %v, expected %s", p.Name, releases, c.Name)
 	}
 	return nil
 }

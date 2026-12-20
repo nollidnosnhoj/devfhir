@@ -7,3 +7,7 @@
 !cmd/
 !cmd/devfhir/
 !cmd/devfhir/*.go
+!internal/
+!internal/validation/
+!internal/validation/*.go
+**/*_test.go

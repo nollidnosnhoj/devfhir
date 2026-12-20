@@ -1,4 +1,4 @@
-package devfhir
+package validation
 
 import (
 	"encoding/json"
@@ -153,7 +153,7 @@ func (b binding) check(run *validationRun, value any, path string, issues *[]Iss
 	if b.contains(run, value) || run.err != nil {
 		return
 	}
-	issue := problem("code-invalid", path, "No code in "+b.ValueSet)
+	issue := Problem("code-invalid", path, "No code in "+b.ValueSet)
 	if b.Strength == "extensible" {
 		issue.Severity = "warning"
 	}

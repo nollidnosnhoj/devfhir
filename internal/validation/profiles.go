@@ -1,4 +1,4 @@
-package devfhir
+package validation
 
 import (
 	"context"
@@ -62,7 +62,7 @@ func (reg *registry) rules(root string, entries []Resource) ([]elementRule, erro
 			}
 			continue
 		}
-		if reg.catalog.version == "STU3" && strings.HasSuffix(stringField(fields, "path"), ".value") {
+		if reg.release.Name == "STU3" && strings.HasSuffix(stringField(fields, "path"), ".value") {
 			if base, _ := fields["base"].(Resource); stringField(base, "path") == "string.value" {
 				continue
 			}
@@ -198,23 +198,23 @@ func (v *registry) Validate(ctx context.Context, body Resource, urls []string) (
 			break
 		}
 		if v.files["StructureDefinition "+u] == "" {
-			issues = append(issues, problem("not-found", typ, fmt.Sprintf("Unknown profile %q", u)))
+			issues = append(issues, Problem("not-found", typ, fmt.Sprintf("Unknown profile %q", u)))
 			continue
 		}
 		v.mu.Lock()
 		p, err := v.compile(u)
 		v.mu.Unlock()
 		if err != nil {
-			issues = append(issues, problem("not-supported", typ, err.Error()))
+			issues = append(issues, Problem("not-supported", typ, err.Error()))
 			continue
 		}
 		if p.typ != typ {
-			issues = append(issues, problem("not-found", typ, fmt.Sprintf("No matching %s profile %q", typ, u)))
+			issues = append(issues, Problem("not-found", typ, fmt.Sprintf("No matching %s profile %q", typ, u)))
 			continue
 		}
 		for _, rule := range p.rules {
 			if len(issues) >= maxFindings {
-				return append(issues, problem("too-costly", typ, "Validation issue limit reached")), nil
+				return append(issues, Problem("too-costly", typ, "Validation issue limit reached")), nil
 			}
 			if err := ctx.Err(); err != nil {
 				return nil, err
@@ -226,7 +226,7 @@ func (v *registry) Validate(ctx context.Context, body Resource, urls []string) (
 		}
 	}
 	if len(issues) >= maxFindings {
-		issues = append(issues, problem("too-costly", typ, "Validation issue limit reached"))
+		issues = append(issues, Problem("too-costly", typ, "Validation issue limit reached"))
 	}
 	// Imported profiles can repeat constraints already present in the snapshot.
 	unique := issues[:0]
@@ -273,15 +273,15 @@ func (r elementRule) check(run *validationRun, parent Resource, path string, par
 				if ok {
 					r.check(run, child, sub, parts[1:], issues)
 				} else {
-					*issues = append(*issues, problem("structure", sub, "Expected object"))
+					*issues = append(*issues, Problem("structure", sub, "Expected object"))
 				}
 			}
 		default:
-			*issues = append(*issues, problem("structure", path, "Expected object"))
+			*issues = append(*issues, Problem("structure", path, "Expected object"))
 		}
 		return
 	}
-	report := func(code, message string) { *issues = append(*issues, problem(code, path, message)) }
+	report := func(code, message string) { *issues = append(*issues, Problem(code, path, message)) }
 	if prefix, choice := strings.CutSuffix(name, "[x]"); choice {
 		if found {
 			report("structure", "Use a typed choice field")
@@ -355,19 +355,19 @@ func (r elementRule) checkValue(run *validationRun, val any, field string, issue
 		}
 	}
 	if val == nil {
-		*issues = append(*issues, problem("structure", field, "Unexpected null value"))
+		*issues = append(*issues, Problem("structure", field, "Unexpected null value"))
 		return
 	}
 	if len(r.types) > 0 && !matchesType(val, r.types) {
-		*issues = append(*issues, problem("structure", field, "Expected "+strings.Join(r.types, " or ")))
+		*issues = append(*issues, Problem("structure", field, "Expected "+strings.Join(r.types, " or ")))
 	}
 	run.evaluate(r.invariants, val, field, issues)
 	r.binding.check(run, val, field, issues)
 	if r.pattern != nil && !patternMatches(val, r.pattern) {
-		*issues = append(*issues, problem("value", field, "Value does not match profile pattern"))
+		*issues = append(*issues, Problem("value", field, "Value does not match profile pattern"))
 	}
 	if r.fixed != nil && !reflect.DeepEqual(val, r.fixed) {
-		*issues = append(*issues, problem("value", field, "Value differs from the fixed profile value"))
+		*issues = append(*issues, Problem("value", field, "Value differs from the fixed profile value"))
 	}
 }
 

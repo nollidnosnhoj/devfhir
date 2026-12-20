@@ -1,4 +1,4 @@
-package devfhir
+package validation
 
 import (
 	"fmt"
@@ -41,14 +41,14 @@ func checkPrimitiveMetadata(raw any, found bool, meta any, repeated *bool, path 
 	values, va := raw.([]any)
 	items, ma := meta.([]any)
 	if found && va != ma || repeated != nil && *repeated != ma {
-		*issues = append(*issues, problem("structure", path, "Primitive metadata must match the element's array representation"))
+		*issues = append(*issues, Problem("structure", path, "Primitive metadata must match the element's array representation"))
 		return nil
 	}
 	if !ma {
 		items = []any{meta}
 	}
 	if ma && (len(items) == 0 || found && len(values) != len(items)) {
-		*issues = append(*issues, problem("structure", path, "Primitive values and metadata must have matching lengths"))
+		*issues = append(*issues, Problem("structure", path, "Primitive values and metadata must have matching lengths"))
 		return nil
 	}
 	valid := make([]bool, len(items))
@@ -62,7 +62,7 @@ func checkPrimitiveMetadata(raw any, found bool, meta any, repeated *bool, path 
 		obj, ok := v.(Resource)
 		ext, _ := obj["extension"].([]any)
 		if _, present := obj["extension"]; present && len(ext) == 0 {
-			*issues = append(*issues, problem("structure", path, "Expected a non-empty extension array"))
+			*issues = append(*issues, Problem("structure", path, "Expected a non-empty extension array"))
 			continue
 		}
 		for j, item := range ext {
@@ -71,11 +71,11 @@ func checkPrimitiveMetadata(raw any, found bool, meta any, repeated *bool, path 
 			}
 			extension, _ := item.(Resource)
 			if stringField(extension, "url") == "" {
-				*issues = append(*issues, problem("required", fmt.Sprintf("%s.extension[%d].url", path, j), "Extension requires a URL"))
+				*issues = append(*issues, Problem("required", fmt.Sprintf("%s.extension[%d].url", path, j), "Extension requires a URL"))
 			}
 		}
 		if !ok || len(ext) == 0 && stringField(obj, "id") == "" {
-			*issues = append(*issues, problem("structure", path, "Expected primitive metadata with id or extensions"))
+			*issues = append(*issues, Problem("structure", path, "Expected primitive metadata with id or extensions"))
 			continue
 		}
 		valid[i] = len(ext) > 0

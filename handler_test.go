@@ -5,16 +5,18 @@ import (
 	"errors"
 	"net/url"
 	"testing"
+
+	"example.com/devfhir/internal/testutil"
 )
 
 func TestHandlerResults(t *testing.T) {
 	s := New()
 	for _, id := range []string{"a", "b", "c"} {
-		call(t, s, "PUT", "/Patient/"+id, `{"resourceType":"Patient","id":"`+id+`","name":[{"family":"Lee"}]}`, 201)
+		testutil.Call(t, s, "PUT", "/Patient/"+id, `{"resourceType":"Patient","id":"`+id+`","name":[{"family":"Lee"}]}`, 201)
 	}
-	call(t, s, "DELETE", "/Patient/c", "", 204)
-	call(t, s, "POST", "/r5/Patient", `{"resourceType":"Patient"}`, 404)
-	call(t, s, "PUT", "/Organization/o", `{"resourceType":"Organization","id":"o","name":"Clinic"}`, 201)
+	testutil.Call(t, s, "DELETE", "/Patient/c", "", 204)
+	testutil.Call(t, s, "POST", "/r5/Patient", `{"resourceType":"Patient"}`, 404)
+	testutil.Call(t, s, "PUT", "/Organization/o", `{"resourceType":"Organization","id":"o","name":"Clinic"}`, 201)
 	s.Queries["clinic"] = func(ctx context.Context, db *DB, typ string, q url.Values) ([]Resource, error) {
 		if db.Version() != "R4" || typ != "Patient" || q.Has("_query") || q.Get("custom") != "o" {
 			t.Fatal(db.Version(), typ, q)
@@ -38,7 +40,7 @@ func TestHandlerResults(t *testing.T) {
 	}
 	path := "/Patient?_query=clinic&custom=o&_count=1&_sort=-_id"
 	for i, id := range []string{"b", "a"} {
-		b := call(t, s, "GET", path, "", 200)
+		b := testutil.Call(t, s, "GET", path, "", 200)
 		if b["total"] != float64(2) {
 			t.Fatal(b)
 		}
@@ -50,7 +52,7 @@ func TestHandlerResults(t *testing.T) {
 			path = b["link"].([]any)[1].(Resource)["url"].(string)
 		}
 	}
-	if call(t, s, "GET", "/Patient?family=Lee", "", 200)["total"] != float64(2) {
+	if testutil.Call(t, s, "GET", "/Patient?family=Lee", "", 200)["total"] != float64(2) {
 		t.Fatal("handler modified stored data")
 	}
 }
@@ -64,7 +66,7 @@ func TestHandlerErrors(t *testing.T) {
 		return nil, errors.New("missing parameter")
 	}
 	for path, status := range map[string]int{"/Patient?_query=bad": 400, "/Patient?_query=bad&invalid=true": 500} {
-		if call(t, s, "GET", path, "", status)["resourceType"] != "OperationOutcome" {
+		if testutil.Call(t, s, "GET", path, "", status)["resourceType"] != "OperationOutcome" {
 			t.Fatal(path)
 		}
 	}

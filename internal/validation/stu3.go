@@ -1,4 +1,4 @@
-package devfhir
+package validation
 
 import "strings"
 

@@ -1,4 +1,4 @@
-package devfhir
+package validation
 
 import (
 	"fmt"
@@ -253,12 +253,12 @@ func (r elementRule) checkSlices(run *validationRun, values []any, path string, 
 				}
 			}
 			if matched {
-				*issues = append(*issues, problem("structure", field, "Matches multiple slices"))
+				*issues = append(*issues, Problem("structure", field, "Matches multiple slices"))
 				break
 			}
 			matched = true
 			if r.ordered && j < last || r.openAtEnd && open {
-				*issues = append(*issues, problem("structure", field, "Out of slice order"))
+				*issues = append(*issues, Problem("structure", field, "Out of slice order"))
 			}
 			last = j
 			counts[j]++
@@ -273,12 +273,12 @@ func (r elementRule) checkSlices(run *validationRun, values []any, path string, 
 			open = true
 		}
 		if !matched && r.closed {
-			*issues = append(*issues, problem("structure", field, "No matching slice in closed group"))
+			*issues = append(*issues, Problem("structure", field, "No matching slice in closed group"))
 		}
 	}
 	for j, s := range r.slices {
 		if counts[j] < s.min || s.max >= 0 && counts[j] > s.max {
-			*issues = append(*issues, problem("structure", path, fmt.Sprintf("Slice %s has invalid count %d", s.name, counts[j])))
+			*issues = append(*issues, Problem("structure", path, fmt.Sprintf("Slice %s has invalid count %d", s.name, counts[j])))
 		}
 	}
 }

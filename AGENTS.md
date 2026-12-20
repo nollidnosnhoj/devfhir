@@ -14,12 +14,13 @@ Check the active release with `GET http://127.0.0.1:8080/metadata`. The example 
 
 ## Code map and design
 
-- `cmd/devfhir/main.go` handles flags, environment overrides and strict YAML decoding. Keep one executable with one release per instance. Release selection follows `-fhir-version`, then `FHIR_VERSION`, then `server.fhirVersion`, then R4. STU3, R4 and R5 share unprefixed routes.
+- `cmd/devfhir/main.go` starts the listener. `cmd/devfhir/config.go` handles flags, environment overrides and strict YAML decoding. Keep one executable with one release per instance. Release selection follows `-fhir-version`, then `FHIR_VERSION`, then `server.fhirVersion`, then R4. STU3, R4 and R5 share unprefixed routes.
 - `server.go` implements the HTTP handler, CRUD, history and metadata. Resources are JSON maps. Preserve JSON number precision and treat stored revisions as immutable.
 - `bundle.go` routes entries through the same interaction code as direct requests. A transaction shares one MemDB write transaction and rolls back on failure. Batch entries commit independently. Keep dynamic profile changes in the same transaction as their resources.
 - `search.go`, `include.go` and `handler.go` implement search, inclusion and named queries. Go handlers in `s.Queries` receive a read-only database view and return all matching resources. The server sorts, pages and builds the Bundle. Configured presets and proxies use `s.ConfiguredQueries`.
 - `catalog.go` embeds the generated search catalogs. Edit `internal/gencatalog/main.go` for extraction changes. Run `go generate ./...` only for an intentional refresh. It downloads HL7 bundles and rewrites all three files under `catalogs/`. Review the generated diff.
-- `validation.go` controls modes and OperationOutcome responses. `registry.go`, `packages.go` and `dynamic.go` load definitions. `profiles.go`, `slicing.go`, `primitive.go` and `stu3.go` handle structural constraints. `invariants.go`, `terminology.go` and `services.go` handle FHIRPath and terminology or validator integrations.
+- `validation.go` exposes the public validation API and handles HTTP validation modes and OperationOutcome responses. `dynamic.go` keeps registry snapshots in MemDB transactions.
+- `internal/validation/` owns the validation engine. Its `registry.go`, `packages.go` and `dynamic.go` load definitions. `profiles.go`, `slicing.go`, `primitive.go` and `stu3.go` handle structural constraints. `invariants.go`, `terminology.go` and `services.go` handle FHIRPath and terminology or validator integrations.
 
 ## Validation behavior
 
@@ -29,7 +30,7 @@ Configured `validation.profiles` apply to every resource of the specified type. 
 
 ## Verification
 
-Format changed Go files with `gofmt -w`. Add focused regression tests for behavior changes. Use the existing `call` helper in `server_test.go` for HTTP tests. Cover all affected releases and exercise rollback when changing writes. Keep ordinary tests independent of public FHIR registries.
+Format changed Go files with `gofmt -w`. Add focused regression tests for behavior changes. Use `testutil.Call` from `internal/testutil` for HTTP tests. Put profile rule tests in `internal/validation` and server behavior tests in the root package. Cover all affected releases and exercise rollback when changing writes. Keep ordinary tests independent of public FHIR registries.
 
 ```sh
 go test -race -count=1 ./...

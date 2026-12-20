@@ -1,8 +1,11 @@
-package devfhir
+package validation_test
 
 import (
 	"strings"
 	"testing"
+
+	"example.com/devfhir"
+	"example.com/devfhir/internal/testutil"
 )
 
 func TestSlicesAndExtensions(t *testing.T) {
@@ -18,20 +21,20 @@ func TestSlicesAndExtensions(t *testing.T) {
  {"path":"Extension.url","fixedUri":"urn:favorite"},
  {"path":"Extension.value[x]","min":1,"max":"1","type":[{"code":"string"}]}
  ]}}`
-	dir := writeDefinitions(t, patient, ext)
-	for release := range versions {
-		s, err := NewWithVersion(release)
+	dir := testutil.WriteDefinitions(t, patient, ext)
+	for _, release := range []string{"STU3", "R4", "R5"} {
+		s, err := devfhir.NewWithVersion(release)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if err := s.LoadProfiles([]string{dir}, map[string][]string{"Patient": {"urn:patient"}}); err != nil {
 			t.Fatal(err)
 		}
-		s.ValidationMode = ValidationStrict
+		s.ValidationMode = devfhir.ValidationStrict
 		valid := `{"resourceType":"Patient","extension":[{"url":"urn:favorite","valueString":"Joe"},{"url":"urn:other","valueBoolean":false}],"identifier":[{"system":"urn:mrn","value":"1"}]}`
-		call(t, s, "POST", "/Patient", valid, 201)
+		testutil.Call(t, s, "POST", "/Patient", valid, 201)
 		for _, change := range [][2]string{{"urn:favorite", "urn:other"}, {"urn:other", "urn:favorite"}, {`,"valueString":"Joe"`, ""}, {"valueString", "valueCode"}, {"urn:mrn", "urn:unknown"}, {`,"value":"1"`, ""}, {`"value":"1"`, `"value":"1"},{"system":"urn:mrn","value":"2"`}} {
-			call(t, s, "POST", "/Patient", strings.Replace(valid, change[0], change[1], 1), 422)
+			testutil.Call(t, s, "POST", "/Patient", strings.Replace(valid, change[0], change[1], 1), 422)
 		}
 	}
 }
@@ -43,30 +46,30 @@ func TestLocalTerminology(t *testing.T) {
  {"path":"Observation.method","binding":{"strength":"required","valueSet":"urn:missing"}}
  ]}}`
 	vs := `{"resourceType":"ValueSet","url":"urn:vs","expansion":{"contains":[{"system":"urn:sys","contains":[{"code":"a"}]}]}}`
-	s := New()
-	if err := s.LoadProfiles([]string{writeDefinitions(t, sd, vs)}, map[string][]string{"Observation": {"urn:obs"}}); err != nil {
+	s := devfhir.New()
+	if err := s.LoadProfiles([]string{testutil.WriteDefinitions(t, sd, vs)}, map[string][]string{"Observation": {"urn:obs"}}); err != nil {
 		t.Fatal(err)
 	}
-	s.ValidationMode = ValidationStrict
-	call(t, s, "POST", "/Observation", `{"resourceType":"Observation","code":{"coding":[{"system":"urn:sys","code":"z"},{"system":"urn:sys","code":"a"}]}}`, 201)
-	call(t, s, "POST", "/Observation", `{"resourceType":"Observation","code":{"coding":[{"system":"urn:wrong","code":"a"}]}}`, 422)
-	result := call(t, s, "POST", "/Observation", `{"resourceType":"Observation","status":"zzz","method":{"text":"example"}}`, 201, "Prefer", "return=OperationOutcome")
-	if firstIssue(t, result)["severity"] != "warning" || len(result["issue"].([]any)) != 2 {
+	s.ValidationMode = devfhir.ValidationStrict
+	testutil.Call(t, s, "POST", "/Observation", `{"resourceType":"Observation","code":{"coding":[{"system":"urn:sys","code":"z"},{"system":"urn:sys","code":"a"}]}}`, 201)
+	testutil.Call(t, s, "POST", "/Observation", `{"resourceType":"Observation","code":{"coding":[{"system":"urn:wrong","code":"a"}]}}`, 422)
+	result := testutil.Call(t, s, "POST", "/Observation", `{"resourceType":"Observation","status":"zzz","method":{"text":"example"}}`, 201, "Prefer", "return=OperationOutcome")
+	if testutil.FirstIssue(t, result)["severity"] != "warning" || len(result["issue"].([]any)) != 2 {
 		t.Fatal(result)
 	}
 }
 
 func TestOrderedPatternSlices(t *testing.T) {
-	dir := writeDefinitions(t, `{"resourceType":"StructureDefinition","type":"Observation","url":"urn:ordered","snapshot":{"element":[
+	dir := testutil.WriteDefinitions(t, `{"resourceType":"StructureDefinition","type":"Observation","url":"urn:ordered","snapshot":{"element":[
  {"path":"Observation.category","max":"*","slicing":{"discriminator":[{"type":"pattern","path":"$this"}],"ordered":true,"rules":"openAtEnd"}},
  {"path":"Observation.category","sliceName":"one","min":1,"patternCodeableConcept":{"coding":[{"code":"a"}]}},
  {"path":"Observation.category","sliceName":"two","min":1,"patternCodeableConcept":{"coding":[{"code":"b"}]}}
  ]}}`)
-	s := New()
+	s := devfhir.New()
 	if err := s.LoadProfiles([]string{dir}, map[string][]string{"Observation": {"urn:ordered"}}); err != nil {
 		t.Fatal(err)
 	}
-	s.ValidationMode = ValidationStrict
+	s.ValidationMode = devfhir.ValidationStrict
 	a := `{"coding":[{"code":"a","display":"First"}]}`
 	b := `{"coding":[{"code":"b"}]}`
 	other := `{"text":"other"}`
@@ -76,6 +79,6 @@ func TestOrderedPatternSlices(t *testing.T) {
 	}{
 		{[]string{a, b, other}, 201}, {[]string{b, a}, 422}, {[]string{a, other, b}, 422}, {[]string{a, other}, 422},
 	} {
-		call(t, s, "POST", "/Observation", `{"resourceType":"Observation","category":[`+strings.Join(tt.parts, ",")+`]}`, tt.status)
+		testutil.Call(t, s, "POST", "/Observation", `{"resourceType":"Observation","category":[`+strings.Join(tt.parts, ",")+`]}`, tt.status)
 	}
 }

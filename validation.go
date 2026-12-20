@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"strings"
 
+	"example.com/devfhir/internal/validation"
 	"github.com/hashicorp/go-memdb"
 )
 
@@ -18,12 +19,16 @@ type Validator interface {
 }
 
 // Issue is one OperationOutcome finding.
-type Issue struct {
-	Severity    string   `json:"severity"`
-	Code        string   `json:"code"`
-	Diagnostics string   `json:"diagnostics,omitempty"`
-	Expression  []string `json:"expression,omitempty"`
-}
+type Issue = validation.Issue
+
+// Package identifies a pinned FHIR package.
+type Package = validation.Package
+
+// PackageConfig selects package sources and caching behavior.
+type PackageConfig = validation.PackageConfig
+
+// ValidationOptions enables optional validation features.
+type ValidationOptions = validation.ValidationOptions
 
 type ValidationMode string
 
@@ -34,8 +39,33 @@ const (
 	ValidationStrict ValidationMode = "strict"
 )
 
-func problem(code, path, message string) Issue {
-	return Issue{"error", code, message, []string{path}}
+// LoadProfiles loads local definitions and verifies the default profiles.
+func (s *Server) LoadProfiles(dirs []string, defaults map[string][]string) error {
+	return s.LoadValidation(dirs, defaults, PackageConfig{})
+}
+
+// LoadValidation installs a complete validation registry before the server starts.
+func (s *Server) LoadValidation(dirs []string, defaults map[string][]string, cfg PackageConfig) error {
+	return s.ConfigureValidation(dirs, defaults, cfg, ValidationOptions{})
+}
+
+// ConfigureValidation prepares the validator before serving requests.
+func (s *Server) ConfigureValidation(dirs []string, defaults map[string][]string, cfg PackageConfig, opts ValidationOptions) error {
+	c := s.catalog
+	release := validation.Release{
+		Name:        c.version,
+		Version:     versions[c.version],
+		HasResource: func(typ string) bool { return c.resources[typ] != nil },
+	}
+	validator, err := validation.New(release, s.Client, dirs, defaults, cfg, opts)
+	if err != nil {
+		return err
+	}
+	s.Validator = validator
+	s.Profiles = defaults
+	s.supportedProfiles = opts.SupportedProfiles
+	s.dynamic = opts.Dynamic
+	return nil
 }
 
 func validationOutcome(issues []Issue) Resource {
@@ -60,7 +90,7 @@ func (s *Server) validate(ctx context.Context, body Resource, explicit []string,
 	add := func(value any, path string) {
 		p, ok := value.(string)
 		if !ok || strings.TrimSpace(p) == "" {
-			issues = append(issues, problem("invalid", path, "Expected a profile canonical URL"))
+			issues = append(issues, validation.Problem("invalid", path, "Expected a profile canonical URL"))
 			return
 		}
 		if !seen[p] {
@@ -77,11 +107,11 @@ func (s *Server) validate(ctx context.Context, body Resource, explicit []string,
 	if raw, ok := body["meta"]; ok {
 		meta, ok := raw.(Resource)
 		if !ok {
-			issues = append(issues, problem("structure", typ+".meta", "Expected an object"))
+			issues = append(issues, validation.Problem("structure", typ+".meta", "Expected an object"))
 		} else if raw, ok := meta["profile"]; ok {
 			list, ok := raw.([]any)
 			if !ok || len(list) == 0 {
-				issues = append(issues, problem("structure", typ+".meta.profile", "Expected a non-empty array"))
+				issues = append(issues, validation.Problem("structure", typ+".meta.profile", "Expected a non-empty array"))
 			}
 			for _, p := range list {
 				add(p, typ+".meta.profile")
