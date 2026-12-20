@@ -2,7 +2,8 @@
 !go.mod
 !go.sum
 !*.go
-!catalog.json
+!catalogs/
+!catalogs/*.json
 !cmd/
 !cmd/devfhir/
 !cmd/devfhir/*.go

@@ -11,7 +11,7 @@ type include struct {
 	reverse bool
 }
 
-func expand(tx *memdb.Txn, v, root string, entries []Resource, rules []include) []Resource {
+func expand(tx *memdb.Txn, root string, entries []Resource, rules []include) []Resource {
 	matches := entries
 	seen := map[string]bool{}
 	primary := map[string]bool{}
@@ -21,7 +21,7 @@ func expand(tx *memdb.Txn, v, root string, entries []Resource, rules []include) 
 		primary[path] = true
 	}
 	add := func(doc *record) {
-		path := strings.TrimPrefix(doc.Key, v+"/")
+		path := doc.Key
 		if b := doc.latest().Body; b != nil && !seen[path] {
 			seen[path] = true
 			entries = append(entries, Resource{"fullUrl": root + path, "resource": b, "search": Resource{"mode": "include"}})
@@ -29,7 +29,7 @@ func expand(tx *memdb.Txn, v, root string, entries []Resource, rules []include) 
 	}
 	for _, rule := range rules {
 		if rule.reverse {
-			for _, doc := range scan(tx, v+"/"+rule.source+"/") {
+			for _, doc := range scan(tx, rule.source+"/") {
 				for _, ref := range references(doc.latest().Body, rule.spec, root) {
 					if primary[ref] {
 						add(doc)
@@ -40,7 +40,7 @@ func expand(tx *memdb.Txn, v, root string, entries []Resource, rules []include) 
 		} else {
 			for _, e := range matches {
 				for _, ref := range references(e["resource"].(Resource), rule.spec, root) {
-					if obj, _ := tx.First("docs", "id", v+"/"+ref); obj != nil {
+					if obj, _ := tx.First("docs", "id", ref); obj != nil {
 						add(obj.(*record))
 					}
 				}

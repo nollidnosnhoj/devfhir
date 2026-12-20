@@ -30,9 +30,12 @@ func call(t *testing.T, s *Server, method, path, body string, status int, header
 	return b
 }
 func TestReleases(t *testing.T) {
-	s := New()
 	for v, version := range versions {
-		base := "/" + v + "/"
+		s, err := NewWithVersion(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		base := "/"
 		if call(t, s, "GET", base+"metadata", "", 200)["fhirVersion"] != version {
 			t.Fatal(v)
 		}
@@ -62,14 +65,14 @@ func TestReleases(t *testing.T) {
 func TestNamed(t *testing.T) {
 	s := New()
 	s.ConfiguredQueries["active"] = Query{Type: "Patient", Params: map[string]string{"active": "true"}, Rename: map[string]string{"surname": "family"}}
-	s.Queries["custom"] = func(ctx context.Context, db *DB, v, typ string, q url.Values) ([]Resource, error) {
+	s.Queries["custom"] = func(ctx context.Context, db *DB, typ string, q url.Values) ([]Resource, error) {
 		return db.Search(typ, url.Values{"family": {q.Get("surname")}, "active": {"true"}})
 	}
 	for _, val := range []string{"false", "true"} {
-		call(t, s, "POST", "/r4/Patient", `{"resourceType":"Patient","name":[{"family":"Lee"}],"active":`+val+"}", 201)
+		call(t, s, "POST", "/Patient", `{"resourceType":"Patient","name":[{"family":"Lee"}],"active":`+val+"}", 201)
 	}
 	for _, name := range []string{"active", "custom"} {
-		b := call(t, s, "POST", "/r4/Patient/_search", "_query="+name+"&surname=le&active=false", 200, "Content-Type", "application/x-www-form-urlencoded")
+		b := call(t, s, "POST", "/Patient/_search", "_query="+name+"&surname=le&active=false", 200, "Content-Type", "application/x-www-form-urlencoded")
 		if b["total"] != float64(1) || b["entry"].([]any)[0].(Resource)["resource"].(Resource)["active"] != true {
 			t.Fatal(b)
 		}
@@ -84,13 +87,13 @@ func TestNamed(t *testing.T) {
 	cfg := s.ConfiguredQueries["active"]
 	cfg.Endpoint = upstream.URL + "/Patient"
 	s.ConfiguredQueries["remote"] = cfg
-	if call(t, s, "GET", "/r4/Patient?_query=remote&surname=Lee", "", 200)["total"] != float64(7) {
+	if call(t, s, "GET", "/Patient?_query=remote&surname=Lee", "", 200)["total"] != float64(7) {
 		t.Fatal("proxy")
 	}
 	for _, q := range []string{"_query=unknown", "_count=-1", "bad=foo", "family:bad=x"} {
-		call(t, s, "GET", "/r4/Patient?"+q, "", 400)
+		call(t, s, "GET", "/Patient?"+q, "", 400)
 	}
-	b := call(t, s, "GET", "/r4/Patient?_count=1&_sort=-active", "", 200)
+	b := call(t, s, "GET", "/Patient?_count=1&_sort=-active", "", 200)
 	link := b["link"].([]any)[1].(Resource)["url"].(string)
 	page := call(t, s, "GET", link, "", 200)
 	if page["entry"].([]any)[0].(Resource)["fullUrl"] == b["entry"].([]any)[0].(Resource)["fullUrl"] {
@@ -103,15 +106,56 @@ func TestBundles(t *testing.T) {
 	input := `{"resourceType":"Bundle","type":"transaction","entry":[
  {"request":{"method":"PUT","url":"Patient/p"},"resource":{"resourceType":"Patient","id":"p"}},
  {"request":{"method":"GET","url":"Patient/missing"}}]}`
-	call(t, s, "POST", "/r4", input, 404)
-	call(t, s, "GET", "/r4/Patient/p", "", 404)
-	call(t, s, "POST", "/r4", strings.Replace(input, "transaction", "batch", 1), 200)
-	call(t, s, "GET", "/r4/Patient/p", "", 200)
-	b := call(t, s, "POST", "/r4", `{"resourceType":"Bundle","type":"transaction","entry":[
+	call(t, s, "POST", "/", input, 404)
+	call(t, s, "GET", "/Patient/p", "", 404)
+	call(t, s, "POST", "/", strings.Replace(input, "transaction", "batch", 1), 200)
+	call(t, s, "GET", "/Patient/p", "", 200)
+	b := call(t, s, "POST", "/", `{"resourceType":"Bundle","type":"transaction","entry":[
  {"request":{"method":"POST","url":"Observation"},"resource":{"resourceType":"Observation","subject":{"reference":"urn:uuid:patient"}}},
  {"fullUrl":"urn:uuid:patient","request":{"method":"POST","url":"Patient"},"resource":{"resourceType":"Patient"}}]}`, 200)
 	entries := b["entry"].([]any)
 	if entries[0].(Resource)["resource"].(Resource)["subject"].(Resource)["reference"] != "Patient/"+entries[1].(Resource)["resource"].(Resource)["id"].(string) {
 		t.Fatal(b)
+	}
+}
+
+func TestReleaseCatalogs(t *testing.T) {
+	unique := map[string]string{"STU3": "BodySite", "R4": "CatalogEntry", "R5": "ActorDefinition"}
+	servers := map[string]*Server{}
+	for v := range unique {
+		s, err := NewWithVersion(strings.ToLower(v))
+		if err != nil {
+			t.Fatal(err)
+		}
+		servers[v] = s
+	}
+	for v, s := range servers {
+		for other, typ := range unique {
+			status := 404
+			if other == v {
+				status = 200
+			}
+			call(t, s, "GET", "/"+typ, "", status)
+			call(t, s, "GET", "/"+strings.ToLower(other)+"/Patient", "", 404)
+		}
+		s.Queries["check"] = func(ctx context.Context, db *DB, typ string, q url.Values) ([]Resource, error) {
+			if db.Version() != v {
+				t.Fatalf("expected %s, got %s", v, db.Version())
+			}
+			return db.Search(typ, nil)
+		}
+		path := "/Patient/p"
+		r := httptest.NewRequest("PUT", path, strings.NewReader(`{"resourceType":"Patient","id":"p"}`))
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, r)
+		if w.Code != 201 || w.Header().Get("Location") != "http://example.com/Patient/p/_history/1" {
+			t.Fatal(w.Code, w.Header())
+		}
+		for _, url := range []string{"/Patient?_query=check", "/Patient/_history"} {
+			b := call(t, s, "GET", url, "", 200)
+			if b["entry"].([]any)[0].(Resource)["fullUrl"] != "http://example.com/Patient/p" {
+				t.Fatal(b)
+			}
+		}
 	}
 }

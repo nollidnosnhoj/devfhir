@@ -1,0 +1,4 @@
+server:
+  fhirVersion: R4
+  port: 8080
+  queries: queries.json

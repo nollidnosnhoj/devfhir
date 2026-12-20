@@ -20,7 +20,7 @@ type Query struct {
 	Rename   map[string]string `json:"rename,omitempty"`
 }
 
-func (s *Server) search(w http.ResponseWriter, r *http.Request, v, typ, base string) {
+func (s *Server) search(w http.ResponseWriter, r *http.Request, typ, base string) {
 	q := r.Form
 	var handler Handler
 	if names, ok := q["_query"]; ok {
@@ -60,8 +60,8 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, v, typ, base str
 		case "_include", "_revinclude":
 			for _, value := range vals {
 				src, field, _ := strings.Cut(value, ":")
-				spec := parameter(v, src, field)
-				if catalog[v][src] == nil || spec == nil || spec[0] != "reference" || k == "_include" && src != typ {
+				spec := s.catalog.parameter(src, field)
+				if s.catalog.resources[src] == nil || spec == nil || spec[0] != "reference" || k == "_include" && src != typ {
 					fail(w, 400, "Invalid inclusion "+value)
 					return
 				}
@@ -72,7 +72,7 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, v, typ, base str
 			continue
 		}
 		if handler == nil {
-			if err := validateFilter(v, typ, k, vals); err != nil {
+			if err := s.catalog.validateFilter(typ, k, vals); err != nil {
 				fail(w, 400, err.Error())
 				return
 			}
@@ -95,7 +95,7 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, v, typ, base str
 	}
 	tx := s.db.Txn(false)
 	defer tx.Abort()
-	db := &DB{tx: tx, release: v}
+	db := &DB{tx: tx, catalog: s.catalog}
 	var matches []Resource
 	if handler == nil {
 		matches = db.find(typ, q)
@@ -106,7 +106,7 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, v, typ, base str
 				params[k] = append([]string(nil), vals...)
 			}
 		}
-		results, err := handler(r.Context(), db, v, typ, params)
+		results, err := handler(r.Context(), db, typ, params)
 		if err != nil {
 			fail(w, 400, err.Error())
 			return
@@ -122,7 +122,7 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, v, typ, base str
 	}
 	if order := q.Get("_sort"); order != "" {
 		code := strings.TrimPrefix(order, "-")
-		spec := parameter(v, typ, code)
+		spec := s.catalog.parameter(typ, code)
 		if spec == nil {
 			fail(w, 400, "Unknown sort parameter")
 			return
@@ -145,7 +145,7 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, v, typ, base str
 			entries = append(entries, Resource{"fullUrl": base + "/" + b["id"].(string), "resource": b, "search": Resource{"mode": "match"}})
 		}
 		if len(includes) > 0 {
-			entries = expand(tx, v, strings.TrimSuffix(base, typ), entries, includes)
+			entries = expand(tx, strings.TrimSuffix(base, typ), entries, includes)
 		}
 		if len(entries) > 0 {
 			bundle["entry"] = entries
@@ -191,11 +191,11 @@ func (s *Server) proxy(w http.ResponseWriter, r *http.Request, endpoint string, 
 
 var common = map[string][]string{"_id": {"token", "id"}, "_lastUpdated": {"date", "meta.lastUpdated"}, "_tag": {"token", "meta.tag"}, "_security": {"token", "meta.security"}, "_profile": {"uri", "meta.profile"}, "_source": {"uri", "meta.source"}, "_language": {"token", "language"}}
 
-func parameter(v, typ, code string) []string {
+func (c *catalog) parameter(typ, code string) []string {
 	if spec := common[code]; spec != nil {
 		return spec
 	}
-	return catalog[v][typ][code]
+	return c.resources[typ][code]
 }
 func modifier(kind, mod string) bool {
 	switch mod {
@@ -210,10 +210,10 @@ func modifier(kind, mod string) bool {
 	}
 	return false
 }
-func matchesAll(v, typ string, b Resource, q url.Values) bool {
+func (c *catalog) matchesAll(typ string, b Resource, q url.Values) bool {
 	for key, terms := range q {
 		code, mod, _ := strings.Cut(key, ":")
-		spec := parameter(v, typ, code)
+		spec := c.parameter(typ, code)
 		if spec == nil {
 			continue
 		}

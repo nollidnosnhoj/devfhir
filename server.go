@@ -3,7 +3,6 @@ package devfhir
 
 import (
 	"crypto/rand"
-	_ "embed"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -17,20 +16,11 @@ import (
 	"github.com/hashicorp/go-memdb"
 )
 
-//go:embed catalog.json
-var definitions []byte
-var catalog map[string]map[string]map[string][]string
-var versions = map[string]string{"stu3": "3.0.2", "r4": "4.0.1", "r5": "5.0.0"}
 var validID = regexp.MustCompile(`^[A-Za-z0-9.-]{1,64}$`)
-
-func init() {
-	if err := json.Unmarshal(definitions, &catalog); err != nil {
-		panic(err)
-	}
-}
 
 type Resource = map[string]any
 type Server struct {
+	catalog           *catalog
 	db                *memdb.MemDB
 	ConfiguredQueries map[string]Query
 	Queries           map[string]Handler
@@ -48,12 +38,27 @@ type record struct {
 }
 
 func (r *record) latest() revision { return r.History[len(r.History)-1] }
+
+// New creates an R4 server.
 func New() *Server {
-	db, err := memdb.NewMemDB(&memdb.DBSchema{Tables: map[string]*memdb.TableSchema{"docs": {Name: "docs", Indexes: map[string]*memdb.IndexSchema{"id": {Name: "id", Unique: true, Indexer: &memdb.StringFieldIndex{Field: "Key"}}}}}})
+	s, err := NewWithVersion("R4")
 	if err != nil {
 		panic(err)
 	}
-	return &Server{db: db, ConfiguredQueries: map[string]Query{}, Queries: map[string]Handler{}, Client: &http.Client{Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	return s
+}
+
+// NewWithVersion creates an isolated STU3, R4 or R5 server.
+func NewWithVersion(version string) (*Server, error) {
+	c, err := loadCatalog(version)
+	if err != nil {
+		return nil, err
+	}
+	db, err := memdb.NewMemDB(&memdb.DBSchema{Tables: map[string]*memdb.TableSchema{"docs": {Name: "docs", Indexes: map[string]*memdb.IndexSchema{"id": {Name: "id", Unique: true, Indexer: &memdb.StringFieldIndex{Field: "Key"}}}}}})
+	if err != nil {
+		return nil, err
+	}
+	return &Server{catalog: c, db: db, ConfiguredQueries: map[string]Query{}, Queries: map[string]Handler{}, Client: &http.Client{Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }
 func outcome(code, msg string) Resource {
 	return Resource{"resourceType": "OperationOutcome", "issue": []Resource{{"severity": "error", "code": code, "diagnostics": msg}}}
@@ -69,9 +74,9 @@ func fail(w http.ResponseWriter, status int, msg string) {
 	code := map[int]string{400: "invalid", 404: "not-found", 405: "not-supported", 410: "deleted", 412: "conflict", 500: "exception", 502: "exception"}[status]
 	send(w, status, outcome(code, msg))
 }
-func metadata(v string) Resource {
+func (s *Server) metadata() Resource {
 	var names []string
-	for k := range catalog[v] {
+	for k := range s.catalog.resources {
 		names = append(names, k)
 	}
 	sort.Strings(names)
@@ -81,19 +86,18 @@ func metadata(v string) Resource {
 		for _, a := range []string{"read", "vread", "create", "update", "delete", "history-instance", "history-type", "search-type"} {
 			actions = append(actions, Resource{"code": a})
 		}
-		for name, spec := range catalog[v][k] {
+		for name, spec := range s.catalog.resources[k] {
 			params = append(params, Resource{"name": name, "type": spec[0]})
 		}
 		sort.Slice(params, func(i, j int) bool { return params[i]["name"].(string) < params[j]["name"].(string) })
 		resources = append(resources, Resource{"type": k, "interaction": actions, "versioning": "versioned-update", "updateCreate": true, "searchParam": params})
 	}
-	return Resource{"resourceType": "CapabilityStatement", "status": "active", "date": "2026-01-01", "kind": "instance", "software": Resource{"name": "devfhir"}, "implementation": Resource{"description": "In-memory development server"}, "fhirVersion": versions[v], "format": []string{"json"}, "rest": []Resource{{"mode": "server", "interaction": []Resource{{"code": "batch"}, {"code": "transaction"}}, "resource": resources}}}
+	return Resource{"resourceType": "CapabilityStatement", "status": "active", "date": "2026-01-01", "kind": "instance", "software": Resource{"name": "devfhir"}, "implementation": Resource{"description": "In-memory development server"}, "fhirVersion": versions[s.catalog.version], "format": []string{"json"}, "rest": []Resource{{"mode": "server", "interaction": []Resource{{"code": "batch"}, {"code": "transaction"}}, "resource": resources}}}
 }
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 8<<20)
-	v := strings.Trim(r.URL.Path, "/")
-	if versions[v] != "" && r.Method == "POST" {
-		s.bundle(w, r, v)
+	if r.URL.Path == "/" && r.Method == "POST" {
+		s.bundle(w, r)
 		return
 	}
 	s.interact(w, r, nil, "")
@@ -105,27 +109,22 @@ func newID() string {
 }
 func (s *Server) interact(w http.ResponseWriter, r *http.Request, shared *memdb.Txn, assigned string) {
 	p := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
-	v := p[0]
-	if versions[v] == "" || len(p) < 2 {
-		fail(w, 404, "Use /stu3, /r4 or /r5 followed by /metadata or /ResourceType")
+	if len(p) == 1 && p[0] == "metadata" && r.Method == "GET" {
+		send(w, 200, s.metadata())
 		return
 	}
-	if len(p) == 2 && p[1] == "metadata" && r.Method == "GET" {
-		send(w, 200, metadata(v))
-		return
-	}
-	typ := p[1]
-	if catalog[v][typ] == nil {
-		fail(w, 404, "Unknown resource type for "+v)
+	typ := p[0]
+	if s.catalog.resources[typ] == nil {
+		fail(w, 404, "Unknown resource type for "+s.catalog.version)
 		return
 	}
 	scheme := "http"
 	if r.TLS != nil {
 		scheme = "https"
 	}
-	base := scheme + "://" + r.Host + "/" + v + "/" + typ
+	base := scheme + "://" + r.Host + "/" + typ
 
-	if len(p) == 2 && r.Method == "GET" || len(p) == 3 && p[2] == "_search" && (r.Method == "POST" || r.Method == "GET") {
+	if len(p) == 1 && r.Method == "GET" || len(p) == 2 && p[1] == "_search" && (r.Method == "POST" || r.Method == "GET") {
 		if err := r.ParseForm(); err != nil {
 			fail(w, 400, err.Error())
 			return
@@ -134,22 +133,22 @@ func (s *Server) interact(w http.ResponseWriter, r *http.Request, shared *memdb.
 			fail(w, 400, "Use form-encoded search parameters")
 			return
 		}
-		s.search(w, r, v, typ, base)
+		s.search(w, r, typ, base)
 		return
 	}
-	if r.Method == "GET" && (len(p) == 3 && p[2] == "_history" || len(p) == 4 && p[3] == "_history") {
-		prefix := v + "/" + typ + "/"
-		if len(p) == 4 {
-			prefix += p[2]
+	if r.Method == "GET" && (len(p) == 2 && p[1] == "_history" || len(p) == 3 && p[2] == "_history") {
+		prefix := typ + "/"
+		if len(p) == 3 {
+			prefix += p[1]
 		}
 		tx := s.db.Txn(false)
 		defer tx.Abort()
 		entries := []Resource{}
 		for _, doc := range scan(tx, prefix) {
-			if len(p) == 4 && doc.Key != prefix {
+			if len(p) == 3 && doc.Key != prefix {
 				continue
 			}
-			path := strings.TrimPrefix(doc.Key, v+"/")
+			path := doc.Key
 			for i, h := range doc.History {
 				target := path
 				if h.Method == "POST" {
@@ -170,13 +169,13 @@ func (s *Server) interact(w http.ResponseWriter, r *http.Request, shared *memdb.
 	}
 	var id string
 	switch {
-	case len(p) == 2 && r.Method == "POST":
+	case len(p) == 1 && r.Method == "POST":
 		id = assigned
 		if id == "" {
 			id = newID()
 		}
-	case len(p) == 3 || len(p) == 5 && p[3] == "_history" && r.Method == "GET":
-		id = p[2]
+	case len(p) == 2 || len(p) == 4 && p[2] == "_history" && r.Method == "GET":
+		id = p[1]
 		if !validID.MatchString(id) || id == "." || id == ".." {
 			fail(w, 400, "Invalid id")
 			return
@@ -206,7 +205,7 @@ func (s *Server) interact(w http.ResponseWriter, r *http.Request, shared *memdb.
 			return
 		}
 	}
-	key := v + "/" + typ + "/" + id
+	key := typ + "/" + id
 	tx := shared
 	if tx == nil {
 		tx = s.db.Txn(r.Method != "GET")
@@ -219,8 +218,8 @@ func (s *Server) interact(w http.ResponseWriter, r *http.Request, shared *memdb.
 	}
 	n := len(doc.History)
 	if r.Method == "GET" {
-		if len(p) == 5 {
-			n, _ = strconv.Atoi(p[4])
+		if len(p) == 4 {
+			n, _ = strconv.Atoi(p[3])
 		}
 		if n < 1 || n > len(doc.History) {
 			fail(w, 404, "Resource version not found")
@@ -294,3 +293,6 @@ func scan(tx *memdb.Txn, prefix string) []*record {
 	}
 	return docs
 }
+
+// Version reports the release selected at construction.
+func (s *Server) Version() string { return s.catalog.version }

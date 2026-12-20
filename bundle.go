@@ -19,7 +19,7 @@ type bundleEntry struct {
 	id       string
 }
 
-func (s *Server) bundle(w http.ResponseWriter, r *http.Request, v string) {
+func (s *Server) bundle(w http.ResponseWriter, r *http.Request) {
 	var input struct {
 		ResourceType, Type string
 		Entry              []bundleEntry
@@ -35,7 +35,7 @@ func (s *Server) bundle(w http.ResponseWriter, r *http.Request, v string) {
 		e := &input.Entry[i]
 		req := e.Request
 		parts := strings.Split(req.URL, "/")
-		valid := catalog[v][parts[0]] != nil
+		valid := s.catalog.resources[parts[0]] != nil
 		switch req.Method {
 		case "POST":
 			valid = valid && len(parts) == 1
@@ -72,7 +72,7 @@ func (s *Server) bundle(w http.ResponseWriter, r *http.Request, v string) {
 		data, _ := json.Marshal(e.Resource)
 		child := r.Clone(r.Context())
 		child.Method = e.Request.Method
-		child.URL.Path = "/" + v + "/" + e.Request.URL
+		child.URL.Path = "/" + e.Request.URL
 		child.URL.RawQuery = ""
 		child.Header = make(http.Header)
 		child.Header.Set("If-Match", e.Request.IfMatch)

@@ -1,0 +1,7629 @@
+{
+  "Account": {
+    "guarantor": [
+      "reference",
+      "guarantor.party"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "owner": [
+      "reference",
+      "owner"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "period": [
+      "date",
+      "servicePeriod"
+    ],
+    "relatedaccount": [
+      "reference",
+      "relatedAccount.account"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "ActivityDefinition": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "depends-on": [
+      "reference",
+      "library"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "effective": [
+      "date",
+      "effectivePeriod"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "kind": [
+      "token",
+      "kind"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "topic": [
+      "token",
+      "topic"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "ActorDefinition": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "type": [
+      "token",
+      "type"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "AdministrableProductDefinition": {
+    "device": [
+      "reference",
+      "device"
+    ],
+    "dose-form": [
+      "token",
+      "administrableDoseForm"
+    ],
+    "form-of": [
+      "reference",
+      "formOf"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "ingredient": [
+      "token",
+      "ingredient"
+    ],
+    "manufactured-item": [
+      "reference",
+      "producedFrom"
+    ],
+    "route": [
+      "token",
+      "routeOfAdministration.code"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "target-species": [
+      "token",
+      "routeOfAdministration.targetSpecies.code"
+    ]
+  },
+  "AdverseEvent": {
+    "actuality": [
+      "token",
+      "actuality"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "date": [
+      "date",
+      "occurrenceDateTime",
+      "occurrencePeriod",
+      "occurrenceTiming"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "location": [
+      "reference",
+      "location"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "recorder": [
+      "reference",
+      "recorder"
+    ],
+    "resultingeffect": [
+      "reference",
+      "resultingEffect"
+    ],
+    "seriousness": [
+      "token",
+      "seriousness"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "study": [
+      "reference",
+      "study"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "substance": [
+      "reference",
+      "suspectEntity.instanceReference"
+    ]
+  },
+  "AllergyIntolerance": {
+    "category": [
+      "token",
+      "category"
+    ],
+    "clinical-status": [
+      "token",
+      "clinicalStatus"
+    ],
+    "code": [
+      "token",
+      "code",
+      "reaction.substance"
+    ],
+    "criticality": [
+      "token",
+      "criticality"
+    ],
+    "date": [
+      "date",
+      "recordedDate"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "last-date": [
+      "date",
+      "lastOccurrence"
+    ],
+    "manifestation-code": [
+      "token",
+      "reaction.manifestation.concept"
+    ],
+    "manifestation-reference": [
+      "reference",
+      "reaction.manifestation.reference"
+    ],
+    "participant": [
+      "reference",
+      "participant.actor"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "route": [
+      "token",
+      "reaction.exposureRoute"
+    ],
+    "severity": [
+      "token",
+      "reaction.severity"
+    ],
+    "type": [
+      "token",
+      "type"
+    ],
+    "verification-status": [
+      "token",
+      "verificationStatus"
+    ]
+  },
+  "Appointment": {
+    "actor": [
+      "reference",
+      "participant.actor"
+    ],
+    "appointment-type": [
+      "token",
+      "appointmentType"
+    ],
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "part-status": [
+      "token",
+      "participant.status"
+    ],
+    "patient": [
+      "reference",
+      "participant.actor",
+      "subject"
+    ],
+    "reason-code": [
+      "token",
+      "reason.concept"
+    ],
+    "reason-reference": [
+      "reference",
+      "reason.reference"
+    ],
+    "service-category": [
+      "token",
+      "serviceCategory"
+    ],
+    "service-type": [
+      "token",
+      "serviceType.concept"
+    ],
+    "service-type-reference": [
+      "reference",
+      "serviceType.reference"
+    ],
+    "slot": [
+      "reference",
+      "slot"
+    ],
+    "specialty": [
+      "token",
+      "specialty"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "supporting-info": [
+      "reference",
+      "supportingInformation"
+    ]
+  },
+  "AppointmentResponse": {
+    "actor": [
+      "reference",
+      "actor"
+    ],
+    "appointment": [
+      "reference",
+      "appointment"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "part-status": [
+      "token",
+      "participantStatus"
+    ],
+    "patient": [
+      "reference",
+      "actor"
+    ]
+  },
+  "ArtifactAssessment": {
+    "date": [
+      "date"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ]
+  },
+  "AuditEvent": {
+    "action": [
+      "token",
+      "action"
+    ],
+    "agent": [
+      "reference",
+      "agent.who"
+    ],
+    "agent-role": [
+      "token",
+      "agent.role"
+    ],
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "date": [
+      "date",
+      "recorded"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "entity": [
+      "reference",
+      "entity.what"
+    ],
+    "entity-role": [
+      "token",
+      "entity.role"
+    ],
+    "outcome": [
+      "token",
+      "outcome.code"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "policy": [
+      "uri",
+      "agent.policy"
+    ],
+    "purpose": [
+      "token",
+      "authorization",
+      "agent.authorization"
+    ],
+    "source": [
+      "reference",
+      "source.observer"
+    ]
+  },
+  "Basic": {
+    "author": [
+      "reference",
+      "author"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "created": [
+      "date",
+      "created"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "Binary": {},
+  "BiologicallyDerivedProduct": {
+    "biological-source-event": [
+      "token",
+      "biologicalSourceEvent"
+    ],
+    "code": [
+      "token",
+      "productCode"
+    ],
+    "collector": [
+      "reference",
+      "collection.collector"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "product-category": [
+      "token",
+      "productCategory"
+    ],
+    "product-status": [
+      "token",
+      "productStatus"
+    ],
+    "request": [
+      "reference",
+      "request"
+    ],
+    "serial-number": [
+      "token",
+      "identifier"
+    ]
+  },
+  "BiologicallyDerivedProductDispense": {
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "performer": [
+      "reference",
+      "performer.actor"
+    ],
+    "product": [
+      "reference",
+      "product"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "BodyStructure": {
+    "excluded_structure": [
+      "token",
+      "excludedStructure.structure"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "included_structure": [
+      "token",
+      "includedStructure.structure"
+    ],
+    "morphology": [
+      "token",
+      "morphology"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ]
+  },
+  "Bundle": {
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "timestamp": [
+      "date",
+      "timestamp"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "CapabilityStatement": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "fhirversion": [
+      "token",
+      "fhirVersion"
+    ],
+    "format": [
+      "token",
+      "format"
+    ],
+    "guide": [
+      "reference",
+      "implementationGuide"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "mode": [
+      "token",
+      "rest.mode"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "resource": [
+      "token",
+      "rest.resource.type"
+    ],
+    "resource-profile": [
+      "reference",
+      "rest.resource.profile"
+    ],
+    "security-service": [
+      "token",
+      "rest.security.service"
+    ],
+    "software": [
+      "string",
+      "software.name"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "supported-profile": [
+      "reference",
+      "rest.resource.supportedProfile"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "CarePlan": {
+    "activity-reference": [
+      "reference",
+      "activity.plannedActivityReference"
+    ],
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "care-team": [
+      "reference",
+      "careTeam"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "condition": [
+      "reference",
+      "addresses.reference"
+    ],
+    "custodian": [
+      "reference",
+      "custodian"
+    ],
+    "date": [
+      "date",
+      "period"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "goal": [
+      "reference",
+      "goal"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "instantiates-canonical": [
+      "reference",
+      "instantiatesCanonical"
+    ],
+    "instantiates-uri": [
+      "uri",
+      "instantiatesUri"
+    ],
+    "intent": [
+      "token",
+      "intent"
+    ],
+    "part-of": [
+      "reference",
+      "partOf"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "replaces": [
+      "reference",
+      "replaces"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "CareTeam": {
+    "category": [
+      "token",
+      "category"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "participant": [
+      "reference",
+      "participant.member"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "ChargeItem": {
+    "account": [
+      "reference",
+      "account"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "entered-date": [
+      "date",
+      "enteredDate"
+    ],
+    "enterer": [
+      "reference",
+      "enterer"
+    ],
+    "factor-override": [
+      "number",
+      "totalPriceComponent.factor"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "occurrence": [
+      "date",
+      "occurrenceDateTime",
+      "occurrencePeriod",
+      "occurrenceTiming"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "performer-actor": [
+      "reference",
+      "performer.actor"
+    ],
+    "performer-function": [
+      "token",
+      "performer.function"
+    ],
+    "performing-organization": [
+      "reference",
+      "performingOrganization"
+    ],
+    "price-override": [
+      "quantity",
+      "totalPriceComponent.amount"
+    ],
+    "quantity": [
+      "quantity"
+    ],
+    "requesting-organization": [
+      "reference",
+      "requestingOrganization"
+    ],
+    "service": [
+      "reference",
+      "service.reference"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "ChargeItemDefinition": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "effective": [
+      "date",
+      "applicability.effectivePeriod"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Citation": {
+    "classification-type": [
+      "token",
+      "classification.type"
+    ],
+    "classifier": [
+      "token",
+      "classification.classifier"
+    ],
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "effective": [
+      "date",
+      "effectivePeriod"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Claim": {
+    "care-team": [
+      "reference",
+      "careTeam.provider"
+    ],
+    "created": [
+      "date",
+      "created"
+    ],
+    "detail-udi": [
+      "reference",
+      "item.detail.udi"
+    ],
+    "encounter": [
+      "reference",
+      "item.encounter"
+    ],
+    "enterer": [
+      "reference",
+      "enterer"
+    ],
+    "facility": [
+      "reference",
+      "facility"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "insurer": [
+      "reference",
+      "insurer"
+    ],
+    "item-udi": [
+      "reference",
+      "item.udi"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "payee": [
+      "reference",
+      "payee.party"
+    ],
+    "priority": [
+      "token",
+      "priority"
+    ],
+    "procedure-udi": [
+      "reference",
+      "procedure.udi"
+    ],
+    "provider": [
+      "reference",
+      "provider"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subdetail-udi": [
+      "reference",
+      "item.detail.subDetail.udi"
+    ],
+    "use": [
+      "token",
+      "use"
+    ]
+  },
+  "ClaimResponse": {
+    "created": [
+      "date",
+      "created"
+    ],
+    "disposition": [
+      "string",
+      "disposition"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "insurer": [
+      "reference",
+      "insurer"
+    ],
+    "outcome": [
+      "token",
+      "outcome"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "payment-date": [
+      "date",
+      "payment.date"
+    ],
+    "request": [
+      "reference",
+      "request"
+    ],
+    "requestor": [
+      "reference",
+      "requestor"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "use": [
+      "token",
+      "use"
+    ]
+  },
+  "ClinicalImpression": {
+    "date": [
+      "date"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "finding-code": [
+      "token",
+      "finding.item.concept"
+    ],
+    "finding-ref": [
+      "reference",
+      "finding.item.reference"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "performer": [
+      "reference",
+      "performer"
+    ],
+    "previous": [
+      "reference",
+      "previous"
+    ],
+    "problem": [
+      "reference",
+      "problem"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "supporting-info": [
+      "reference",
+      "supportingInfo"
+    ]
+  },
+  "ClinicalUseDefinition": {
+    "contraindication": [
+      "token",
+      "contraindication.diseaseSymptomProcedure.concept"
+    ],
+    "contraindication-reference": [
+      "reference",
+      "contraindication.diseaseSymptomProcedure.reference"
+    ],
+    "effect": [
+      "token",
+      "undesirableEffect.symptomConditionEffect.concept"
+    ],
+    "effect-reference": [
+      "reference",
+      "undesirableEffect.symptomConditionEffect.reference"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "indication": [
+      "token",
+      "indication.diseaseSymptomProcedure.concept"
+    ],
+    "indication-reference": [
+      "reference",
+      "indication.diseaseSymptomProcedure.reference"
+    ],
+    "interaction": [
+      "token",
+      "interaction.type"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "CodeSystem": {
+    "code": [
+      "token",
+      "concept.code"
+    ],
+    "content-mode": [
+      "token",
+      "content"
+    ],
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "effective": [
+      "date",
+      "effectivePeriod"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "language": [
+      "token",
+      "concept.designation.language"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "supplements": [
+      "reference",
+      "supplements"
+    ],
+    "system": [
+      "uri",
+      "url"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "topic": [
+      "token",
+      "topic"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Communication": {
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "instantiates-canonical": [
+      "reference",
+      "instantiatesCanonical"
+    ],
+    "instantiates-uri": [
+      "uri",
+      "instantiatesUri"
+    ],
+    "medium": [
+      "token",
+      "medium"
+    ],
+    "part-of": [
+      "reference",
+      "partOf"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "received": [
+      "date",
+      "received"
+    ],
+    "recipient": [
+      "reference",
+      "recipient"
+    ],
+    "sender": [
+      "reference",
+      "sender"
+    ],
+    "sent": [
+      "date",
+      "sent"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "topic": [
+      "token",
+      "topic"
+    ]
+  },
+  "CommunicationRequest": {
+    "authored": [
+      "date",
+      "authoredOn"
+    ],
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "group-identifier": [
+      "token",
+      "groupIdentifier"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "information-provider": [
+      "reference",
+      "informationProvider"
+    ],
+    "medium": [
+      "token",
+      "medium"
+    ],
+    "occurrence": [
+      "date",
+      "occurrenceDateTime",
+      "occurrencePeriod"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "priority": [
+      "token",
+      "priority"
+    ],
+    "recipient": [
+      "reference",
+      "recipient"
+    ],
+    "replaces": [
+      "reference",
+      "replaces"
+    ],
+    "requester": [
+      "reference",
+      "requester"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "CompartmentDefinition": {
+    "code": [
+      "token",
+      "code"
+    ],
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "resource": [
+      "token",
+      "resource.code"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Composition": {
+    "attester": [
+      "reference",
+      "attester.party"
+    ],
+    "author": [
+      "reference",
+      "author"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "date": [
+      "date"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "entry": [
+      "reference",
+      "section.entry"
+    ],
+    "event-code": [
+      "token",
+      "event.detail.concept"
+    ],
+    "event-reference": [
+      "reference",
+      "event.detail.reference"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "period": [
+      "date",
+      "event.period"
+    ],
+    "related": [
+      "reference",
+      "relatesTo.resourceReference"
+    ],
+    "section": [
+      "token",
+      "section.code"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "type": [
+      "token",
+      "type"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "ConceptMap": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "effective": [
+      "date",
+      "effectivePeriod"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "mapping-property": [
+      "uri",
+      "property.uri"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "other-map": [
+      "reference",
+      "group.unmapped.otherMap"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "source-code": [
+      "token",
+      "group.element.code"
+    ],
+    "source-group-system": [
+      "reference",
+      "group.source"
+    ],
+    "source-scope": [
+      "reference",
+      "sourceScopeCanonical"
+    ],
+    "source-scope-uri": [
+      "uri",
+      "sourceScopeUri"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "target-code": [
+      "token",
+      "group.element.target.code"
+    ],
+    "target-group-system": [
+      "reference",
+      "group.target"
+    ],
+    "target-scope": [
+      "reference",
+      "targetScopeCanonical"
+    ],
+    "target-scope-uri": [
+      "uri",
+      "targetScopeUri"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "topic": [
+      "token",
+      "topic"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Condition": {
+    "abatement-age": [
+      "quantity",
+      "abatementAge",
+      "abatementRange"
+    ],
+    "abatement-date": [
+      "date",
+      "abatementDateTime",
+      "abatementPeriod"
+    ],
+    "abatement-string": [
+      "string",
+      "abatementString"
+    ],
+    "body-site": [
+      "token",
+      "bodySite"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "clinical-status": [
+      "token",
+      "clinicalStatus"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "evidence": [
+      "token",
+      "evidence.concept"
+    ],
+    "evidence-detail": [
+      "reference",
+      "evidence.reference"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "onset-age": [
+      "quantity",
+      "onsetAge",
+      "onsetRange"
+    ],
+    "onset-date": [
+      "date",
+      "onsetDateTime",
+      "onsetPeriod"
+    ],
+    "onset-info": [
+      "string",
+      "onsetString"
+    ],
+    "participant-actor": [
+      "reference",
+      "participant.actor"
+    ],
+    "participant-function": [
+      "token",
+      "participant.function"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "recorded-date": [
+      "date",
+      "recordedDate"
+    ],
+    "severity": [
+      "token",
+      "severity"
+    ],
+    "stage": [
+      "token",
+      "stage.summary"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "verification-status": [
+      "token",
+      "verificationStatus"
+    ]
+  },
+  "ConditionDefinition": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Consent": {
+    "action": [
+      "token",
+      "provision.action"
+    ],
+    "actor": [
+      "reference",
+      "provision.actor.reference"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "controller": [
+      "reference",
+      "controller"
+    ],
+    "data": [
+      "reference",
+      "provision.data.reference"
+    ],
+    "date": [
+      "date"
+    ],
+    "grantee": [
+      "reference",
+      "grantee"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "manager": [
+      "reference",
+      "manager"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "period": [
+      "date",
+      "provision.period"
+    ],
+    "purpose": [
+      "token",
+      "provision.purpose"
+    ],
+    "security-label": [
+      "token",
+      "provision.securityLabel"
+    ],
+    "source-reference": [
+      "reference",
+      "sourceReference"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "verified": [
+      "token",
+      "verification.verified"
+    ],
+    "verified-date": [
+      "date",
+      "verification.verificationDate"
+    ]
+  },
+  "Contract": {
+    "authority": [
+      "reference",
+      "authority"
+    ],
+    "domain": [
+      "reference",
+      "domain"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "instantiates": [
+      "uri",
+      "instantiatesUri"
+    ],
+    "issued": [
+      "date",
+      "issued"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "signer": [
+      "reference",
+      "signer.party"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ]
+  },
+  "Coverage": {
+    "beneficiary": [
+      "reference",
+      "beneficiary"
+    ],
+    "class-type": [
+      "token",
+      "class.type"
+    ],
+    "class-value": [
+      "token",
+      "class.value"
+    ],
+    "dependent": [
+      "string",
+      "dependent"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "insurer": [
+      "reference",
+      "insurer"
+    ],
+    "patient": [
+      "reference",
+      "beneficiary"
+    ],
+    "paymentby-party": [
+      "reference",
+      "paymentBy.party"
+    ],
+    "policy-holder": [
+      "reference",
+      "policyHolder"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subscriber": [
+      "reference",
+      "subscriber"
+    ],
+    "subscriberid": [
+      "token",
+      "subscriberId"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "CoverageEligibilityRequest": {
+    "created": [
+      "date",
+      "created"
+    ],
+    "enterer": [
+      "reference",
+      "enterer"
+    ],
+    "facility": [
+      "reference",
+      "facility"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "provider": [
+      "reference",
+      "provider"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "CoverageEligibilityResponse": {
+    "created": [
+      "date",
+      "created"
+    ],
+    "disposition": [
+      "string",
+      "disposition"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "insurer": [
+      "reference",
+      "insurer"
+    ],
+    "outcome": [
+      "token",
+      "outcome"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "request": [
+      "reference",
+      "request"
+    ],
+    "requestor": [
+      "reference",
+      "requestor"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "DetectedIssue": {
+    "author": [
+      "reference",
+      "author"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "identified": [
+      "date",
+      "identifiedDateTime",
+      "identifiedPeriod"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "implicated": [
+      "reference",
+      "implicated"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "Device": {
+    "biological-source-event": [
+      "token",
+      "biologicalSourceEvent"
+    ],
+    "code": [
+      "token",
+      "definition.concept"
+    ],
+    "definition": [
+      "reference",
+      "definition.reference"
+    ],
+    "device-name": [
+      "string",
+      "name.value",
+      "type.coding.display",
+      "type.text"
+    ],
+    "expiration-date": [
+      "date",
+      "expirationDate"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "location": [
+      "reference",
+      "location"
+    ],
+    "lot-number": [
+      "string",
+      "lotNumber"
+    ],
+    "manufacture-date": [
+      "date",
+      "manufactureDate"
+    ],
+    "manufacturer": [
+      "string",
+      "manufacturer"
+    ],
+    "model": [
+      "string",
+      "modelNumber"
+    ],
+    "organization": [
+      "reference",
+      "owner"
+    ],
+    "parent": [
+      "reference",
+      "parent"
+    ],
+    "serial-number": [
+      "string",
+      "serialNumber"
+    ],
+    "specification": [
+      "token",
+      "conformsTo.specification"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "type": [
+      "token",
+      "type"
+    ],
+    "udi-carrier": [
+      "string",
+      "udiCarrier.carrierHRF"
+    ],
+    "udi-di": [
+      "string",
+      "udiCarrier.deviceIdentifier"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "string",
+      "version.value"
+    ]
+  },
+  "DeviceAssociation": {
+    "device": [
+      "reference",
+      "device"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "operator": [
+      "reference",
+      "operation.operator"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "DeviceDefinition": {
+    "device-name": [
+      "string",
+      "deviceName.name",
+      "classification.type.coding.display",
+      "classification.type.text"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "manufacturer": [
+      "reference",
+      "manufacturer"
+    ],
+    "organization": [
+      "reference",
+      "owner"
+    ],
+    "specification": [
+      "token",
+      "conformsTo.specification"
+    ],
+    "type": [
+      "token",
+      "conformsTo.category"
+    ]
+  },
+  "DeviceDispense": {
+    "code": [
+      "token",
+      "device.concept"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "DeviceMetric": {
+    "category": [
+      "token",
+      "category"
+    ],
+    "device": [
+      "reference",
+      "device"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "DeviceRequest": {
+    "authored-on": [
+      "date",
+      "authoredOn"
+    ],
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "code": [
+      "token",
+      "code.concept"
+    ],
+    "device": [
+      "reference",
+      "code.reference"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "event-date": [
+      "date",
+      "occurrenceDateTime",
+      "occurrencePeriod"
+    ],
+    "group-identifier": [
+      "token",
+      "groupIdentifier"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "instantiates-canonical": [
+      "reference",
+      "instantiatesCanonical"
+    ],
+    "instantiates-uri": [
+      "uri",
+      "instantiatesUri"
+    ],
+    "insurance": [
+      "reference",
+      "insurance"
+    ],
+    "intent": [
+      "token",
+      "intent"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "performer": [
+      "reference",
+      "performer.reference"
+    ],
+    "performer-code": [
+      "token",
+      "performer.concept"
+    ],
+    "prior-request": [
+      "reference",
+      "replaces"
+    ],
+    "requester": [
+      "reference",
+      "requester"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "DeviceUsage": {
+    "device": [
+      "token",
+      "device.concept"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "DiagnosticReport": {
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "conclusion": [
+      "token",
+      "conclusionCode"
+    ],
+    "date": [
+      "date",
+      "effectiveDateTime",
+      "effectivePeriod"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "issued": [
+      "date",
+      "issued"
+    ],
+    "media": [
+      "reference",
+      "media.link"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "performer": [
+      "reference",
+      "performer"
+    ],
+    "result": [
+      "reference",
+      "result"
+    ],
+    "results-interpreter": [
+      "reference",
+      "resultsInterpreter"
+    ],
+    "specimen": [
+      "reference",
+      "specimen"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "study": [
+      "reference",
+      "study"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "DocumentReference": {
+    "attester": [
+      "reference",
+      "attester.party"
+    ],
+    "author": [
+      "reference",
+      "author"
+    ],
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "bodysite": [
+      "token",
+      "bodySite.concept"
+    ],
+    "bodysite-reference": [
+      "reference",
+      "bodySite.reference"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "contenttype": [
+      "token",
+      "content.attachment.contentType"
+    ],
+    "context": [
+      "reference",
+      "context"
+    ],
+    "creation": [
+      "date",
+      "content.attachment.creation"
+    ],
+    "custodian": [
+      "reference",
+      "custodian"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "doc-status": [
+      "token",
+      "docStatus"
+    ],
+    "event-code": [
+      "token",
+      "event.concept"
+    ],
+    "event-reference": [
+      "reference",
+      "event.reference"
+    ],
+    "facility": [
+      "token",
+      "facilityType"
+    ],
+    "format-canonical": [
+      "reference",
+      "content.profile.valueCanonical"
+    ],
+    "format-code": [
+      "token",
+      "content.profile.valueCoding"
+    ],
+    "format-uri": [
+      "uri",
+      "content.profile.valueUri"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "language": [
+      "token",
+      "content.attachment.language"
+    ],
+    "location": [
+      "uri",
+      "content.attachment.url"
+    ],
+    "modality": [
+      "token",
+      "modality"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "period": [
+      "date",
+      "period"
+    ],
+    "relatesto": [
+      "reference",
+      "relatesTo.target"
+    ],
+    "relation": [
+      "token",
+      "relatesTo.code"
+    ],
+    "security-label": [
+      "token",
+      "securityLabel"
+    ],
+    "setting": [
+      "token",
+      "practiceSetting"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "type": [
+      "token",
+      "type"
+    ],
+    "version": [
+      "string",
+      "version"
+    ]
+  },
+  "Encounter": {
+    "account": [
+      "reference",
+      "account"
+    ],
+    "appointment": [
+      "reference",
+      "appointment"
+    ],
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "careteam": [
+      "reference",
+      "careTeam"
+    ],
+    "class": [
+      "token",
+      "class"
+    ],
+    "date": [
+      "date",
+      "actualPeriod"
+    ],
+    "date-start": [
+      "date",
+      "actualPeriod.start"
+    ],
+    "diagnosis-code": [
+      "token",
+      "diagnosis.condition.concept"
+    ],
+    "diagnosis-reference": [
+      "reference",
+      "diagnosis.condition.reference"
+    ],
+    "end-date": [
+      "date",
+      "actualPeriod.end"
+    ],
+    "episode-of-care": [
+      "reference",
+      "episodeOfCare"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "length": [
+      "quantity",
+      "length"
+    ],
+    "location": [
+      "reference",
+      "location.location"
+    ],
+    "part-of": [
+      "reference",
+      "partOf"
+    ],
+    "participant": [
+      "reference",
+      "participant.actor"
+    ],
+    "participant-type": [
+      "token",
+      "participant.type"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "reason-code": [
+      "token",
+      "reason.value.concept"
+    ],
+    "reason-reference": [
+      "reference",
+      "reason.value.reference"
+    ],
+    "service-provider": [
+      "reference",
+      "serviceProvider"
+    ],
+    "special-arrangement": [
+      "token",
+      "specialArrangement"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "subject-status": [
+      "token",
+      "subjectStatus"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "EncounterHistory": {
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "Endpoint": {
+    "connection-type": [
+      "token",
+      "connectionType"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "organization": [
+      "reference",
+      "managingOrganization"
+    ],
+    "payload-type": [
+      "token",
+      "payload.type"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "EnrollmentRequest": {
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "candidate"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "candidate"
+    ]
+  },
+  "EnrollmentResponse": {
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "request": [
+      "reference",
+      "request"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "EpisodeOfCare": {
+    "date": [
+      "date",
+      "period"
+    ],
+    "diagnosis-code": [
+      "token",
+      "diagnosis.condition.concept"
+    ],
+    "diagnosis-reference": [
+      "reference",
+      "diagnosis.condition.reference"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "incoming-referral": [
+      "reference",
+      "referralRequest"
+    ],
+    "organization": [
+      "reference",
+      "managingOrganization"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "reason-code": [
+      "token",
+      "reason.value.concept"
+    ],
+    "reason-reference": [
+      "reference",
+      "reason.value.reference"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "EventDefinition": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "effective": [
+      "date",
+      "effectivePeriod"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "topic": [
+      "token",
+      "topic"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Evidence": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "EvidenceReport": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ]
+  },
+  "EvidenceVariable": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "ExampleScenario": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "ExplanationOfBenefit": {
+    "care-team": [
+      "reference",
+      "careTeam.provider"
+    ],
+    "claim": [
+      "reference",
+      "claim"
+    ],
+    "coverage": [
+      "reference",
+      "insurance.coverage"
+    ],
+    "created": [
+      "date",
+      "created"
+    ],
+    "detail-udi": [
+      "reference",
+      "item.detail.udi"
+    ],
+    "disposition": [
+      "string",
+      "disposition"
+    ],
+    "encounter": [
+      "reference",
+      "item.encounter"
+    ],
+    "enterer": [
+      "reference",
+      "enterer"
+    ],
+    "facility": [
+      "reference",
+      "facility"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "item-udi": [
+      "reference",
+      "item.udi"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "payee": [
+      "reference",
+      "payee.party"
+    ],
+    "procedure-udi": [
+      "reference",
+      "procedure.udi"
+    ],
+    "provider": [
+      "reference",
+      "provider"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subdetail-udi": [
+      "reference",
+      "item.detail.subDetail.udi"
+    ]
+  },
+  "FamilyMemberHistory": {
+    "code": [
+      "token",
+      "condition.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "instantiates-canonical": [
+      "reference",
+      "instantiatesCanonical"
+    ],
+    "instantiates-uri": [
+      "uri",
+      "instantiatesUri"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "relationship": [
+      "token",
+      "relationship"
+    ],
+    "sex": [
+      "token",
+      "sex"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "Flag": {
+    "author": [
+      "reference",
+      "author"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "date": [
+      "date",
+      "period"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "FormularyItem": {
+    "code": [
+      "token",
+      "code"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ]
+  },
+  "GenomicStudy": {
+    "focus": [
+      "reference",
+      "analysis.focus"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "Goal": {
+    "achievement-status": [
+      "token",
+      "achievementStatus"
+    ],
+    "addresses": [
+      "reference",
+      "addresses"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "description": [
+      "token",
+      "description"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "lifecycle-status": [
+      "token",
+      "lifecycleStatus"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "start-date": [
+      "date",
+      "startDate"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "target-date": [
+      "date",
+      "target.dueDate"
+    ],
+    "target-measure": [
+      "token",
+      "target.measure"
+    ]
+  },
+  "GraphDefinition": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "start": [
+      "token",
+      "start"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Group": {
+    "characteristic": [
+      "token",
+      "characteristic.code"
+    ],
+    "characteristic-reference": [
+      "reference",
+      "characteristic.valueReference"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "exclude": [
+      "token",
+      "characteristic.exclude"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "managing-entity": [
+      "reference",
+      "managingEntity"
+    ],
+    "member": [
+      "reference",
+      "member.entity"
+    ],
+    "membership": [
+      "token",
+      "membership"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "type": [
+      "token",
+      "type"
+    ],
+    "value": [
+      "token",
+      "characteristic.valueCodeableConcept",
+      "characteristic.valueBoolean"
+    ]
+  },
+  "GuidanceResponse": {
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "request": [
+      "token",
+      "requestIdentifier"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "HealthcareService": {
+    "active": [
+      "token",
+      "active"
+    ],
+    "characteristic": [
+      "token",
+      "characteristic"
+    ],
+    "communication": [
+      "token",
+      "communication"
+    ],
+    "coverage-area": [
+      "reference",
+      "coverageArea"
+    ],
+    "eligibility": [
+      "token",
+      "eligibility.code"
+    ],
+    "endpoint": [
+      "reference",
+      "endpoint"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "location": [
+      "reference",
+      "location"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "offered-in": [
+      "reference",
+      "offeredIn"
+    ],
+    "organization": [
+      "reference",
+      "providedBy"
+    ],
+    "program": [
+      "token",
+      "program"
+    ],
+    "service-category": [
+      "token",
+      "category"
+    ],
+    "service-type": [
+      "token",
+      "type"
+    ],
+    "specialty": [
+      "token",
+      "specialty"
+    ]
+  },
+  "ImagingSelection": {
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "body-site": [
+      "token",
+      "bodySite.concept"
+    ],
+    "body-structure": [
+      "reference",
+      "bodySite.reference"
+    ],
+    "code": [
+      "token",
+      "status"
+    ],
+    "derived-from": [
+      "reference",
+      "derivedFrom"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "issued": [
+      "date",
+      "issued"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "study-uid": [
+      "token",
+      "studyUid"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "ImagingStudy": {
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "body-site": [
+      "token",
+      "series.bodySite.concept"
+    ],
+    "body-structure": [
+      "reference",
+      "series.bodySite.reference"
+    ],
+    "dicom-class": [
+      "token",
+      "series.instance.sopClass"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "endpoint": [
+      "reference",
+      "endpoint",
+      "series.endpoint"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "instance": [
+      "token",
+      "series.instance.uid"
+    ],
+    "modality": [
+      "token",
+      "series.modality"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "performer": [
+      "reference",
+      "series.performer.actor"
+    ],
+    "referrer": [
+      "reference",
+      "referrer"
+    ],
+    "series": [
+      "token",
+      "series.uid"
+    ],
+    "started": [
+      "date",
+      "started"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "Immunization": {
+    "date": [
+      "date",
+      "occurrenceDateTime"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "location": [
+      "reference",
+      "location"
+    ],
+    "lot-number": [
+      "string",
+      "lotNumber"
+    ],
+    "manufacturer": [
+      "reference",
+      "manufacturer.reference"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "performer": [
+      "reference",
+      "performer.actor"
+    ],
+    "reaction": [
+      "reference",
+      "reaction.manifestation.reference"
+    ],
+    "reaction-date": [
+      "date",
+      "reaction.date"
+    ],
+    "reason-code": [
+      "token",
+      "reason.concept"
+    ],
+    "reason-reference": [
+      "reference",
+      "reason.reference"
+    ],
+    "series": [
+      "string",
+      "protocolApplied.series"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "status-reason": [
+      "token",
+      "statusReason"
+    ],
+    "target-disease": [
+      "token",
+      "protocolApplied.targetDisease"
+    ],
+    "vaccine-code": [
+      "token",
+      "vaccineCode"
+    ]
+  },
+  "ImmunizationEvaluation": {
+    "date": [
+      "date"
+    ],
+    "dose-status": [
+      "token",
+      "doseStatus"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "immunization-event": [
+      "reference",
+      "immunizationEvent"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "target-disease": [
+      "token",
+      "targetDisease"
+    ]
+  },
+  "ImmunizationRecommendation": {
+    "date": [
+      "date"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "information": [
+      "reference",
+      "recommendation.supportingPatientInformation"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "status": [
+      "token",
+      "recommendation.forecastStatus"
+    ],
+    "support": [
+      "reference",
+      "recommendation.supportingImmunization"
+    ],
+    "target-disease": [
+      "token",
+      "recommendation.targetDisease"
+    ],
+    "vaccine-type": [
+      "token",
+      "recommendation.vaccineCode"
+    ]
+  },
+  "ImplementationGuide": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "depends-on": [
+      "reference",
+      "dependsOn.uri"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "experimental": [
+      "token",
+      "experimental"
+    ],
+    "global": [
+      "reference",
+      "global.profile"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "resource": [
+      "reference",
+      "definition.resource.reference"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Ingredient": {
+    "for": [
+      "reference",
+      "for"
+    ],
+    "function": [
+      "token",
+      "function"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "manufacturer": [
+      "reference",
+      "manufacturer.manufacturer"
+    ],
+    "role": [
+      "token",
+      "role"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "strength-concentration-quantity": [
+      "quantity",
+      "substance.strength.concentrationQuantity"
+    ],
+    "strength-presentation-quantity": [
+      "quantity",
+      "substance.strength.presentationQuantity"
+    ],
+    "substance": [
+      "reference",
+      "substance.code.reference"
+    ],
+    "substance-code": [
+      "token",
+      "substance.code.concept"
+    ],
+    "substance-definition": [
+      "reference",
+      "substance.code.reference"
+    ]
+  },
+  "InsurancePlan": {
+    "address": [
+      "string",
+      "contact.address"
+    ],
+    "address-city": [
+      "string",
+      "contact.address.city"
+    ],
+    "address-country": [
+      "string",
+      "contact.address.country"
+    ],
+    "address-postalcode": [
+      "string",
+      "contact.address.postalCode"
+    ],
+    "address-state": [
+      "string",
+      "contact.address.state"
+    ],
+    "address-use": [
+      "token",
+      "contact.address.use"
+    ],
+    "administered-by": [
+      "reference",
+      "administeredBy"
+    ],
+    "endpoint": [
+      "reference",
+      "endpoint"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "name": [
+      "string",
+      "name",
+      "alias"
+    ],
+    "owned-by": [
+      "reference",
+      "ownedBy"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "InventoryItem": {
+    "code": [
+      "token",
+      "code"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "instance.subject"
+    ]
+  },
+  "InventoryReport": {
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "item": [
+      "token",
+      "inventoryListing.item.item.concept"
+    ],
+    "item-reference": [
+      "reference",
+      "inventoryListing.item.item.reference"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "Invoice": {
+    "account": [
+      "reference",
+      "account"
+    ],
+    "date": [
+      "date"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "issuer": [
+      "reference",
+      "issuer"
+    ],
+    "participant": [
+      "reference",
+      "participant.actor"
+    ],
+    "participant-role": [
+      "token",
+      "participant.role"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "recipient": [
+      "reference",
+      "recipient"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "totalgross": [
+      "quantity",
+      "totalGross"
+    ],
+    "totalnet": [
+      "quantity",
+      "totalNet"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "Library": {
+    "content-type": [
+      "token",
+      "content.contentType"
+    ],
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "effective": [
+      "date",
+      "effectivePeriod"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "topic": [
+      "token",
+      "topic"
+    ],
+    "type": [
+      "token",
+      "type"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Linkage": {
+    "author": [
+      "reference",
+      "author"
+    ],
+    "item": [
+      "reference",
+      "item.resource"
+    ],
+    "source": [
+      "reference",
+      "item.resource"
+    ]
+  },
+  "List": {
+    "code": [
+      "token",
+      "code"
+    ],
+    "date": [
+      "date"
+    ],
+    "empty-reason": [
+      "token",
+      "emptyReason"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "item": [
+      "reference",
+      "entry.item"
+    ],
+    "notes": [
+      "string",
+      "note.text"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "source": [
+      "reference",
+      "source"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "title": [
+      "string",
+      "title"
+    ]
+  },
+  "Location": {
+    "address": [
+      "string",
+      "address"
+    ],
+    "address-city": [
+      "string",
+      "address.city"
+    ],
+    "address-country": [
+      "string",
+      "address.country"
+    ],
+    "address-postalcode": [
+      "string",
+      "address.postalCode"
+    ],
+    "address-state": [
+      "string",
+      "address.state"
+    ],
+    "address-use": [
+      "token",
+      "address.use"
+    ],
+    "characteristic": [
+      "token",
+      "characteristic"
+    ],
+    "endpoint": [
+      "reference",
+      "endpoint"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "name": [
+      "string",
+      "name",
+      "alias"
+    ],
+    "operational-status": [
+      "token",
+      "operationalStatus"
+    ],
+    "organization": [
+      "reference",
+      "managingOrganization"
+    ],
+    "partof": [
+      "reference",
+      "partOf"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "ManufacturedItemDefinition": {
+    "dose-form": [
+      "token",
+      "manufacturedDoseForm"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "ingredient": [
+      "token",
+      "ingredient"
+    ],
+    "name": [
+      "token",
+      "name"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "Measure": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "depends-on": [
+      "reference",
+      "library"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "effective": [
+      "date",
+      "effectivePeriod"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "topic": [
+      "token",
+      "topic"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "MeasureReport": {
+    "date": [
+      "date"
+    ],
+    "evaluated-resource": [
+      "reference",
+      "evaluatedResource"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "location": [
+      "reference",
+      "location"
+    ],
+    "measure": [
+      "reference",
+      "measure"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "period": [
+      "date",
+      "period"
+    ],
+    "reporter": [
+      "reference",
+      "reporter"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "Medication": {
+    "code": [
+      "token",
+      "code"
+    ],
+    "expiration-date": [
+      "date",
+      "batch.expirationDate"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "ingredient": [
+      "reference",
+      "ingredient.item.reference"
+    ],
+    "ingredient-code": [
+      "token",
+      "ingredient.item.concept"
+    ],
+    "lot-number": [
+      "token",
+      "batch.lotNumber"
+    ],
+    "marketingauthorizationholder": [
+      "reference",
+      "marketingAuthorizationHolder"
+    ],
+    "serial-number": [
+      "token",
+      "identifier"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "MedicationAdministration": {
+    "code": [
+      "token",
+      "medication.concept"
+    ],
+    "date": [
+      "date",
+      "occurenceDateTime",
+      "occurencePeriod"
+    ],
+    "device": [
+      "reference",
+      "device.reference"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "medication": [
+      "reference",
+      "medication.reference"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "performer": [
+      "reference",
+      "performer.actor.reference"
+    ],
+    "performer-device-code": [
+      "token",
+      "performer.actor.concept"
+    ],
+    "reason-given": [
+      "reference",
+      "reason.reference"
+    ],
+    "reason-given-code": [
+      "token",
+      "reason.concept"
+    ],
+    "reason-not-given": [
+      "token",
+      "statusReason"
+    ],
+    "request": [
+      "reference",
+      "request"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "MedicationDispense": {
+    "code": [
+      "token",
+      "medication.concept"
+    ],
+    "destination": [
+      "reference",
+      "destination"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "location": [
+      "reference",
+      "location"
+    ],
+    "medication": [
+      "reference",
+      "medication.reference"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "performer": [
+      "reference",
+      "performer.actor"
+    ],
+    "prescription": [
+      "reference",
+      "authorizingPrescription"
+    ],
+    "receiver": [
+      "reference",
+      "receiver"
+    ],
+    "recorded": [
+      "date",
+      "recorded"
+    ],
+    "responsibleparty": [
+      "reference",
+      "substitution.responsibleParty"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "type": [
+      "token",
+      "type"
+    ],
+    "whenhandedover": [
+      "date",
+      "whenHandedOver"
+    ],
+    "whenprepared": [
+      "date",
+      "whenPrepared"
+    ]
+  },
+  "MedicationKnowledge": {
+    "classification": [
+      "token",
+      "medicineClassification.classification"
+    ],
+    "classification-type": [
+      "token",
+      "medicineClassification.type"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "doseform": [
+      "token",
+      "definitional.doseForm"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "ingredient": [
+      "reference",
+      "definitional.ingredient.item.reference"
+    ],
+    "ingredient-code": [
+      "token",
+      "definitional.ingredient.item.concept"
+    ],
+    "monitoring-program-name": [
+      "token",
+      "monitoringProgram.name"
+    ],
+    "monitoring-program-type": [
+      "token",
+      "monitoringProgram.type"
+    ],
+    "monograph": [
+      "reference",
+      "monograph.source"
+    ],
+    "monograph-type": [
+      "token",
+      "monograph.type"
+    ],
+    "product-type": [
+      "token",
+      "productType"
+    ],
+    "source-cost": [
+      "token",
+      "cost.source"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "MedicationRequest": {
+    "authoredon": [
+      "date",
+      "authoredOn"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "code": [
+      "token",
+      "medication.concept"
+    ],
+    "combo-date": [
+      "date",
+      "dosageInstruction.timing.event",
+      "dosageInstruction.timing.repeat.boundsPeriod"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "group-identifier": [
+      "token",
+      "groupIdentifier"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "intended-dispenser": [
+      "reference",
+      "dispenseRequest.dispenser"
+    ],
+    "intended-performer": [
+      "reference",
+      "performer"
+    ],
+    "intended-performertype": [
+      "token",
+      "performerType"
+    ],
+    "intent": [
+      "token",
+      "intent"
+    ],
+    "medication": [
+      "reference",
+      "medication.reference"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "priority": [
+      "token",
+      "priority"
+    ],
+    "requester": [
+      "reference",
+      "requester"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "MedicationStatement": {
+    "adherence": [
+      "token",
+      "adherence.code"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "code": [
+      "token",
+      "medication.concept"
+    ],
+    "effective": [
+      "date",
+      "effectiveDateTime",
+      "effectivePeriod"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "medication": [
+      "reference",
+      "medication.reference"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "source": [
+      "reference",
+      "informationSource"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "MedicinalProductDefinition": {
+    "characteristic": [
+      "token",
+      "characteristic.valueQuantity",
+      "characteristic.valueCodeableConcept"
+    ],
+    "characteristic-type": [
+      "token",
+      "characteristic.type"
+    ],
+    "contact": [
+      "reference",
+      "contact.contact"
+    ],
+    "domain": [
+      "token",
+      "domain"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "ingredient": [
+      "token",
+      "ingredient"
+    ],
+    "master-file": [
+      "reference",
+      "masterFile"
+    ],
+    "name": [
+      "string",
+      "name.productName"
+    ],
+    "name-language": [
+      "token",
+      "name.usage.language"
+    ],
+    "product-classification": [
+      "token",
+      "classification"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "MessageDefinition": {
+    "category": [
+      "token",
+      "category"
+    ],
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "event": [
+      "token",
+      "eventCoding"
+    ],
+    "focus": [
+      "token",
+      "focus.code"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "parent": [
+      "reference",
+      "parent"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "MessageHeader": {
+    "author": [
+      "reference",
+      "author"
+    ],
+    "code": [
+      "token",
+      "response.code"
+    ],
+    "destination": [
+      "string",
+      "destination.name"
+    ],
+    "event": [
+      "token",
+      "eventCoding",
+      "eventCanonical"
+    ],
+    "focus": [
+      "reference",
+      "focus"
+    ],
+    "receiver": [
+      "reference",
+      "destination.receiver"
+    ],
+    "response-id": [
+      "token",
+      "response.identifier"
+    ],
+    "responsible": [
+      "reference",
+      "responsible"
+    ],
+    "sender": [
+      "reference",
+      "sender"
+    ],
+    "source": [
+      "string",
+      "source.name"
+    ],
+    "target": [
+      "reference",
+      "destination.target"
+    ]
+  },
+  "MolecularSequence": {
+    "focus": [
+      "reference",
+      "focus"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "NamingSystem": {
+    "contact": [
+      "string",
+      "contact.name"
+    ],
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "effective": [
+      "date",
+      "effectivePeriod"
+    ],
+    "id-type": [
+      "token",
+      "uniqueId.type"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "kind": [
+      "token",
+      "kind"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "period": [
+      "date",
+      "uniqueId.period"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "responsible": [
+      "string",
+      "responsible"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "telecom": [
+      "token",
+      "contact.telecom"
+    ],
+    "topic": [
+      "token",
+      "topic"
+    ],
+    "type": [
+      "token",
+      "type"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "value": [
+      "string",
+      "uniqueId.value"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "NutritionIntake": {
+    "code": [
+      "token",
+      "code"
+    ],
+    "date": [
+      "date",
+      "occurrenceDateTime",
+      "occurrencePeriod"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "nutrition": [
+      "token",
+      "consumedItem.nutritionProduct.concept"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "source": [
+      "reference",
+      "reportedReference"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "NutritionOrder": {
+    "additive": [
+      "token",
+      "enteralFormula.additive.type.concept"
+    ],
+    "datetime": [
+      "date",
+      "dateTime"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "formula": [
+      "token",
+      "enteralFormula.baseFormulaType.concept"
+    ],
+    "group-identifier": [
+      "token",
+      "groupIdentifier"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "oraldiet": [
+      "token",
+      "oralDiet.type"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "provider": [
+      "reference",
+      "orderer"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "supplement": [
+      "token",
+      "supplement.type.concept"
+    ]
+  },
+  "NutritionProduct": {
+    "code": [
+      "token",
+      "code"
+    ],
+    "identifier": [
+      "token",
+      "instance.identifier"
+    ],
+    "lot-number": [
+      "token",
+      "instance.lotNumber"
+    ],
+    "serial-number": [
+      "token",
+      "instance.identifier"
+    ],
+    "status": [
+      "token",
+      "category"
+    ]
+  },
+  "Observation": {
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "combo-code": [
+      "token",
+      "code",
+      "component.code"
+    ],
+    "combo-data-absent-reason": [
+      "token",
+      "dataAbsentReason",
+      "component.dataAbsentReason"
+    ],
+    "combo-value-concept": [
+      "token",
+      "valueCodeableConcept",
+      "component.valueCodeableConcept"
+    ],
+    "combo-value-quantity": [
+      "quantity",
+      "valueQuantity",
+      "valueSampledData",
+      "component.valueQuantity",
+      "component.valueSampledData"
+    ],
+    "component-code": [
+      "token",
+      "component.code"
+    ],
+    "component-data-absent-reason": [
+      "token",
+      "component.dataAbsentReason"
+    ],
+    "component-value-canonical": [
+      "uri",
+      "component.valueCanonical"
+    ],
+    "component-value-concept": [
+      "token",
+      "component.valueCodeableConcept"
+    ],
+    "component-value-quantity": [
+      "quantity",
+      "component.valueQuantity",
+      "component.valueSampledData"
+    ],
+    "component-value-reference": [
+      "reference",
+      "component.valueReference"
+    ],
+    "data-absent-reason": [
+      "token",
+      "dataAbsentReason"
+    ],
+    "date": [
+      "date",
+      "effectiveDateTime",
+      "effectivePeriod",
+      "effectiveTiming",
+      "effectiveInstant"
+    ],
+    "derived-from": [
+      "reference",
+      "derivedFrom"
+    ],
+    "device": [
+      "reference",
+      "device"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "focus": [
+      "reference",
+      "focus"
+    ],
+    "has-member": [
+      "reference",
+      "hasMember"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "method": [
+      "token",
+      "method"
+    ],
+    "part-of": [
+      "reference",
+      "partOf"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "performer": [
+      "reference",
+      "performer"
+    ],
+    "specimen": [
+      "reference",
+      "specimen"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "value-canonical": [
+      "uri",
+      "valueCanonical"
+    ],
+    "value-concept": [
+      "token",
+      "valueCodeableConcept"
+    ],
+    "value-date": [
+      "date",
+      "valueDateTime",
+      "valuePeriod"
+    ],
+    "value-markdown": [
+      "string",
+      "valueMarkdown",
+      "valueCodeableConcept.text"
+    ],
+    "value-quantity": [
+      "quantity",
+      "valueQuantity",
+      "valueSampledData"
+    ],
+    "value-reference": [
+      "reference",
+      "valueReference"
+    ]
+  },
+  "ObservationDefinition": {
+    "category": [
+      "token",
+      "category"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "experimental": [
+      "token",
+      "experimental"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "method": [
+      "token",
+      "method"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ]
+  },
+  "OperationDefinition": {
+    "base": [
+      "reference",
+      "base"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "input-profile": [
+      "reference",
+      "inputProfile"
+    ],
+    "instance": [
+      "token",
+      "instance"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "kind": [
+      "token",
+      "kind"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "output-profile": [
+      "reference",
+      "outputProfile"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "system": [
+      "token",
+      "system"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "type": [
+      "token",
+      "type"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "OperationOutcome": {},
+  "Organization": {
+    "active": [
+      "token",
+      "active"
+    ],
+    "address": [
+      "string",
+      "contact.address"
+    ],
+    "address-city": [
+      "string",
+      "contact.address.city"
+    ],
+    "address-country": [
+      "string",
+      "contact.address.country"
+    ],
+    "address-postalcode": [
+      "string",
+      "contact.address.postalCode"
+    ],
+    "address-state": [
+      "string",
+      "contact.address.state"
+    ],
+    "address-use": [
+      "token",
+      "contact.address.use"
+    ],
+    "endpoint": [
+      "reference",
+      "endpoint"
+    ],
+    "identifier": [
+      "token",
+      "identifier",
+      "qualification.identifier"
+    ],
+    "name": [
+      "string",
+      "name",
+      "alias"
+    ],
+    "partof": [
+      "reference",
+      "partOf"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "OrganizationAffiliation": {
+    "active": [
+      "token",
+      "active"
+    ],
+    "date": [
+      "date",
+      "period"
+    ],
+    "email": [
+      "token",
+      "contact.telecom"
+    ],
+    "endpoint": [
+      "reference",
+      "endpoint"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "location": [
+      "reference",
+      "location"
+    ],
+    "network": [
+      "reference",
+      "network"
+    ],
+    "participating-organization": [
+      "reference",
+      "participatingOrganization"
+    ],
+    "phone": [
+      "token",
+      "contact.telecom"
+    ],
+    "primary-organization": [
+      "reference",
+      "organization"
+    ],
+    "role": [
+      "token",
+      "code"
+    ],
+    "service": [
+      "reference",
+      "healthcareService"
+    ],
+    "specialty": [
+      "token",
+      "specialty"
+    ],
+    "telecom": [
+      "token",
+      "contact.telecom"
+    ]
+  },
+  "PackagedProductDefinition": {
+    "biological": [
+      "reference",
+      "packaging.containedItem.item.reference"
+    ],
+    "contained-item": [
+      "reference",
+      "packaging.containedItem.item.reference"
+    ],
+    "device": [
+      "reference",
+      "packaging.containedItem.item.reference"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "manufactured-item": [
+      "reference",
+      "packaging.containedItem.item.reference"
+    ],
+    "medication": [
+      "reference",
+      "packaging.containedItem.item.reference"
+    ],
+    "name": [
+      "token",
+      "name"
+    ],
+    "nutrition": [
+      "reference",
+      "packaging.containedItem.item.reference"
+    ],
+    "package": [
+      "reference",
+      "packaging.containedItem.item.reference"
+    ],
+    "package-for": [
+      "reference",
+      "packageFor"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "Parameters": {},
+  "Patient": {
+    "active": [
+      "token",
+      "active"
+    ],
+    "address": [
+      "string",
+      "address"
+    ],
+    "address-city": [
+      "string",
+      "address.city"
+    ],
+    "address-country": [
+      "string",
+      "address.country"
+    ],
+    "address-postalcode": [
+      "string",
+      "address.postalCode"
+    ],
+    "address-state": [
+      "string",
+      "address.state"
+    ],
+    "address-use": [
+      "token",
+      "address.use"
+    ],
+    "birthdate": [
+      "date",
+      "birthDate"
+    ],
+    "death-date": [
+      "date",
+      "deceasedDateTime"
+    ],
+    "email": [
+      "token",
+      "telecom"
+    ],
+    "family": [
+      "string",
+      "name.family"
+    ],
+    "gender": [
+      "token",
+      "gender"
+    ],
+    "general-practitioner": [
+      "reference",
+      "generalPractitioner"
+    ],
+    "given": [
+      "string",
+      "name.given"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "language": [
+      "token",
+      "communication.language"
+    ],
+    "link": [
+      "reference",
+      "link.other"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "organization": [
+      "reference",
+      "managingOrganization"
+    ],
+    "phone": [
+      "token",
+      "telecom"
+    ],
+    "telecom": [
+      "token",
+      "telecom"
+    ]
+  },
+  "PaymentNotice": {
+    "created": [
+      "date",
+      "created"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "payment-status": [
+      "token",
+      "paymentStatus"
+    ],
+    "reporter": [
+      "reference",
+      "reporter"
+    ],
+    "request": [
+      "reference",
+      "request"
+    ],
+    "response": [
+      "reference",
+      "response"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "PaymentReconciliation": {
+    "allocation-account": [
+      "reference",
+      "allocation.account"
+    ],
+    "allocation-encounter": [
+      "reference",
+      "allocation.encounter"
+    ],
+    "created": [
+      "date",
+      "created"
+    ],
+    "disposition": [
+      "string",
+      "disposition"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "outcome": [
+      "token",
+      "outcome"
+    ],
+    "payment-issuer": [
+      "reference",
+      "paymentIssuer"
+    ],
+    "request": [
+      "reference",
+      "request"
+    ],
+    "requestor": [
+      "reference",
+      "requestor"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "Permission": {
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "Person": {
+    "address": [
+      "string",
+      "address"
+    ],
+    "address-city": [
+      "string",
+      "address.city"
+    ],
+    "address-country": [
+      "string",
+      "address.country"
+    ],
+    "address-postalcode": [
+      "string",
+      "address.postalCode"
+    ],
+    "address-state": [
+      "string",
+      "address.state"
+    ],
+    "address-use": [
+      "token",
+      "address.use"
+    ],
+    "birthdate": [
+      "date",
+      "birthDate"
+    ],
+    "death-date": [
+      "date",
+      "deceasedDateTime"
+    ],
+    "email": [
+      "token",
+      "telecom"
+    ],
+    "family": [
+      "string",
+      "name.family"
+    ],
+    "gender": [
+      "token",
+      "gender"
+    ],
+    "given": [
+      "string",
+      "name.given"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "link": [
+      "reference",
+      "link.target"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "organization": [
+      "reference",
+      "managingOrganization"
+    ],
+    "patient": [
+      "reference",
+      "link.target"
+    ],
+    "phone": [
+      "token",
+      "telecom"
+    ],
+    "telecom": [
+      "token",
+      "telecom"
+    ]
+  },
+  "PlanDefinition": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "definition": [
+      "reference",
+      "action.definitionCanonical",
+      "action.definitionUri"
+    ],
+    "depends-on": [
+      "reference",
+      "library"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "effective": [
+      "date",
+      "effectivePeriod"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "topic": [
+      "token",
+      "topic"
+    ],
+    "type": [
+      "token",
+      "type"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Practitioner": {
+    "active": [
+      "token",
+      "active"
+    ],
+    "address": [
+      "string",
+      "address"
+    ],
+    "address-city": [
+      "string",
+      "address.city"
+    ],
+    "address-country": [
+      "string",
+      "address.country"
+    ],
+    "address-postalcode": [
+      "string",
+      "address.postalCode"
+    ],
+    "address-state": [
+      "string",
+      "address.state"
+    ],
+    "address-use": [
+      "token",
+      "address.use"
+    ],
+    "communication": [
+      "token",
+      "communication.language"
+    ],
+    "death-date": [
+      "date",
+      "deceasedDateTime"
+    ],
+    "email": [
+      "token",
+      "telecom"
+    ],
+    "family": [
+      "string",
+      "name.family"
+    ],
+    "gender": [
+      "token",
+      "gender"
+    ],
+    "given": [
+      "string",
+      "name.given"
+    ],
+    "identifier": [
+      "token",
+      "identifier",
+      "qualification.identifier"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "phone": [
+      "token",
+      "telecom"
+    ],
+    "qualification-period": [
+      "date",
+      "qualification.period"
+    ],
+    "telecom": [
+      "token",
+      "telecom"
+    ]
+  },
+  "PractitionerRole": {
+    "active": [
+      "token",
+      "active"
+    ],
+    "characteristic": [
+      "token",
+      "characteristic"
+    ],
+    "communication": [
+      "token",
+      "communication"
+    ],
+    "date": [
+      "date",
+      "period"
+    ],
+    "email": [
+      "token",
+      "contact.telecom"
+    ],
+    "endpoint": [
+      "reference",
+      "endpoint"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "location": [
+      "reference",
+      "location"
+    ],
+    "organization": [
+      "reference",
+      "organization"
+    ],
+    "phone": [
+      "token",
+      "contact.telecom"
+    ],
+    "practitioner": [
+      "reference",
+      "practitioner"
+    ],
+    "role": [
+      "token",
+      "code"
+    ],
+    "service": [
+      "reference",
+      "healthcareService"
+    ],
+    "specialty": [
+      "token",
+      "specialty"
+    ],
+    "telecom": [
+      "token",
+      "contact.telecom"
+    ]
+  },
+  "Procedure": {
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "date": [
+      "date",
+      "occurrenceDateTime",
+      "occurrencePeriod",
+      "occurrenceTiming"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "instantiates-canonical": [
+      "reference",
+      "instantiatesCanonical"
+    ],
+    "instantiates-uri": [
+      "uri",
+      "instantiatesUri"
+    ],
+    "location": [
+      "reference",
+      "location"
+    ],
+    "part-of": [
+      "reference",
+      "partOf"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "performer": [
+      "reference",
+      "performer.actor"
+    ],
+    "reason-code": [
+      "token",
+      "reason.concept"
+    ],
+    "reason-reference": [
+      "reference",
+      "reason.reference"
+    ],
+    "report": [
+      "reference",
+      "report"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "Provenance": {
+    "activity": [
+      "token",
+      "activity"
+    ],
+    "agent": [
+      "reference",
+      "agent.who"
+    ],
+    "agent-role": [
+      "token",
+      "agent.role"
+    ],
+    "agent-type": [
+      "token",
+      "agent.type"
+    ],
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "entity": [
+      "reference",
+      "entity.what"
+    ],
+    "location": [
+      "reference",
+      "location"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "recorded": [
+      "date",
+      "recorded"
+    ],
+    "signature-type": [
+      "token",
+      "signature.type"
+    ],
+    "target": [
+      "reference",
+      "target"
+    ],
+    "when": [
+      "date",
+      "occurredDateTime"
+    ]
+  },
+  "Questionnaire": {
+    "combo-code": [
+      "token",
+      "code",
+      "item.code"
+    ],
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "definition": [
+      "uri",
+      "item.definition"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "effective": [
+      "date",
+      "effectivePeriod"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "item-code": [
+      "token",
+      "item.code"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "questionnaire-code": [
+      "token",
+      "code"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject-type": [
+      "token",
+      "subjectType"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "QuestionnaireResponse": {
+    "author": [
+      "reference",
+      "author"
+    ],
+    "authored": [
+      "date",
+      "authored"
+    ],
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "part-of": [
+      "reference",
+      "partOf"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "questionnaire": [
+      "reference",
+      "questionnaire"
+    ],
+    "source": [
+      "reference",
+      "source"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "RegulatedAuthorization": {
+    "case": [
+      "token",
+      "case.identifier"
+    ],
+    "case-type": [
+      "token",
+      "case.type"
+    ],
+    "holder": [
+      "reference",
+      "holder"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "region": [
+      "token",
+      "region"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "RelatedPerson": {
+    "active": [
+      "token",
+      "active"
+    ],
+    "address": [
+      "string",
+      "address"
+    ],
+    "address-city": [
+      "string",
+      "address.city"
+    ],
+    "address-country": [
+      "string",
+      "address.country"
+    ],
+    "address-postalcode": [
+      "string",
+      "address.postalCode"
+    ],
+    "address-state": [
+      "string",
+      "address.state"
+    ],
+    "address-use": [
+      "token",
+      "address.use"
+    ],
+    "birthdate": [
+      "date",
+      "birthDate"
+    ],
+    "email": [
+      "token",
+      "telecom"
+    ],
+    "family": [
+      "string",
+      "name.family"
+    ],
+    "gender": [
+      "token",
+      "gender"
+    ],
+    "given": [
+      "string",
+      "name.given"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "phone": [
+      "token",
+      "telecom"
+    ],
+    "relationship": [
+      "token",
+      "relationship"
+    ],
+    "telecom": [
+      "token",
+      "telecom"
+    ]
+  },
+  "RequestOrchestration": {
+    "author": [
+      "reference",
+      "author"
+    ],
+    "authored": [
+      "date",
+      "authoredOn"
+    ],
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "group-identifier": [
+      "token",
+      "groupIdentifier"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "instantiates-canonical": [
+      "reference",
+      "instantiatesCanonical"
+    ],
+    "instantiates-uri": [
+      "uri",
+      "instantiatesUri"
+    ],
+    "intent": [
+      "token",
+      "intent"
+    ],
+    "participant": [
+      "reference",
+      "action.participant.actorReference",
+      "action.participant.actorCanonical"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "priority": [
+      "token",
+      "priority"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "Requirements": {
+    "actor": [
+      "reference",
+      "actor"
+    ],
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "derived-from": [
+      "reference",
+      "derivedFrom"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "ResearchStudy": {
+    "classifier": [
+      "token",
+      "classifier"
+    ],
+    "condition": [
+      "token",
+      "condition"
+    ],
+    "date": [
+      "date",
+      "period"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "eligibility": [
+      "reference",
+      "recruitment.eligibility"
+    ],
+    "focus-code": [
+      "token",
+      "focus.concept"
+    ],
+    "focus-reference": [
+      "reference",
+      "focus.reference"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "keyword": [
+      "token",
+      "keyword"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "objective-description": [
+      "string",
+      "objective.description"
+    ],
+    "objective-type": [
+      "token",
+      "objective.type"
+    ],
+    "part-of": [
+      "reference",
+      "partOf"
+    ],
+    "phase": [
+      "token",
+      "phase"
+    ],
+    "protocol": [
+      "reference",
+      "protocol"
+    ],
+    "recruitment-actual": [
+      "number",
+      "recruitment.actualNumber"
+    ],
+    "recruitment-target": [
+      "number",
+      "recruitment.targetNumber"
+    ],
+    "region": [
+      "token",
+      "region"
+    ],
+    "site": [
+      "reference",
+      "site"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "study-design": [
+      "token",
+      "studyDesign"
+    ],
+    "title": [
+      "string",
+      "title"
+    ]
+  },
+  "ResearchSubject": {
+    "date": [
+      "date",
+      "period"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "study": [
+      "reference",
+      "study"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "subject_state": [
+      "token",
+      "progress.subjectState"
+    ]
+  },
+  "RiskAssessment": {
+    "condition": [
+      "reference",
+      "condition"
+    ],
+    "date": [
+      "date",
+      "occurrenceDateTime"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "method": [
+      "token",
+      "method"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "performer": [
+      "reference",
+      "performer"
+    ],
+    "probability": [
+      "number",
+      "prediction.probabilityDecimal"
+    ],
+    "risk": [
+      "token",
+      "prediction.qualitativeRisk"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "Schedule": {
+    "active": [
+      "token",
+      "active"
+    ],
+    "actor": [
+      "reference",
+      "actor"
+    ],
+    "date": [
+      "date",
+      "planningHorizon"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "service-category": [
+      "token",
+      "serviceCategory"
+    ],
+    "service-type": [
+      "token",
+      "serviceType.concept"
+    ],
+    "service-type-reference": [
+      "reference",
+      "serviceType.reference"
+    ],
+    "specialty": [
+      "token",
+      "specialty"
+    ]
+  },
+  "SearchParameter": {
+    "base": [
+      "token",
+      "base"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "component": [
+      "reference",
+      "component.definition"
+    ],
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "derived-from": [
+      "reference",
+      "derivedFrom"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "target": [
+      "token",
+      "target"
+    ],
+    "type": [
+      "token",
+      "type"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "ServiceRequest": {
+    "authored": [
+      "date",
+      "authoredOn"
+    ],
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "body-site": [
+      "token",
+      "bodySite"
+    ],
+    "body-structure": [
+      "reference",
+      "bodyStructure"
+    ],
+    "category": [
+      "token",
+      "category"
+    ],
+    "code-concept": [
+      "token",
+      "code.concept"
+    ],
+    "code-reference": [
+      "reference",
+      "code.reference"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "instantiates-canonical": [
+      "reference",
+      "instantiatesCanonical"
+    ],
+    "instantiates-uri": [
+      "uri",
+      "instantiatesUri"
+    ],
+    "intent": [
+      "token",
+      "intent"
+    ],
+    "occurrence": [
+      "date",
+      "occurrenceDateTime",
+      "occurrencePeriod",
+      "occurrenceTiming"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "performer": [
+      "reference",
+      "performer"
+    ],
+    "performer-type": [
+      "token",
+      "performerType"
+    ],
+    "priority": [
+      "token",
+      "priority"
+    ],
+    "replaces": [
+      "reference",
+      "replaces"
+    ],
+    "requester": [
+      "reference",
+      "requester"
+    ],
+    "requisition": [
+      "token",
+      "requisition"
+    ],
+    "specimen": [
+      "reference",
+      "specimen"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ]
+  },
+  "Slot": {
+    "appointment-type": [
+      "token",
+      "appointmentType"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "schedule": [
+      "reference",
+      "schedule"
+    ],
+    "service-category": [
+      "token",
+      "serviceCategory"
+    ],
+    "service-type": [
+      "token",
+      "serviceType.concept"
+    ],
+    "service-type-reference": [
+      "reference",
+      "serviceType.reference"
+    ],
+    "specialty": [
+      "token",
+      "specialty"
+    ],
+    "start": [
+      "date",
+      "start"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "Specimen": {
+    "accession": [
+      "token",
+      "accessionIdentifier"
+    ],
+    "bodysite": [
+      "reference",
+      "collection.bodySite.reference"
+    ],
+    "collected": [
+      "date",
+      "collection.collectedDateTime",
+      "collection.collectedPeriod"
+    ],
+    "collector": [
+      "reference",
+      "collection.collector"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "parent": [
+      "reference",
+      "parent"
+    ],
+    "patient": [
+      "reference",
+      "subject"
+    ],
+    "procedure": [
+      "reference",
+      "collection.procedure"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "subject"
+    ],
+    "type": [
+      "token",
+      "type"
+    ]
+  },
+  "SpecimenDefinition": {
+    "container": [
+      "token",
+      "typeTested.container.type"
+    ],
+    "experimental": [
+      "token",
+      "experimental"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "is-derived": [
+      "token",
+      "typeTested.isDerived"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "type": [
+      "token",
+      "typeCollected"
+    ],
+    "type-tested": [
+      "token",
+      "typeTested.type"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ]
+  },
+  "StructureDefinition": {
+    "abstract": [
+      "token",
+      "abstract"
+    ],
+    "base": [
+      "reference",
+      "baseDefinition"
+    ],
+    "base-path": [
+      "token",
+      "snapshot.element.base.path",
+      "differential.element.base.path"
+    ],
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "derivation": [
+      "token",
+      "derivation"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "experimental": [
+      "token",
+      "experimental"
+    ],
+    "ext-context-expression": [
+      "token",
+      "context.expression"
+    ],
+    "ext-context-type": [
+      "token",
+      "context.type"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "keyword": [
+      "token",
+      "keyword"
+    ],
+    "kind": [
+      "token",
+      "kind"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "path": [
+      "token",
+      "snapshot.element.path",
+      "differential.element.path"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "type": [
+      "uri",
+      "type"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "valueset": [
+      "reference",
+      "snapshot.element.binding.valueSet"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "StructureMap": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Subscription": {
+    "contact": [
+      "token",
+      "contact"
+    ],
+    "content-level": [
+      "token",
+      "content"
+    ],
+    "filter-value": [
+      "string",
+      "filterBy.value"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "owner": [
+      "reference",
+      "managingEntity"
+    ],
+    "payload": [
+      "token",
+      "contentType"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "topic": [
+      "uri",
+      "topic"
+    ],
+    "type": [
+      "token",
+      "channelType"
+    ],
+    "url": [
+      "uri",
+      "endpoint"
+    ]
+  },
+  "SubscriptionStatus": {},
+  "SubscriptionTopic": {
+    "date": [
+      "date"
+    ],
+    "derived-or-self": [
+      "uri",
+      "url",
+      "derivedFrom"
+    ],
+    "effective": [
+      "date",
+      "effectivePeriod"
+    ],
+    "event": [
+      "token",
+      "eventTrigger.event"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "resource": [
+      "uri",
+      "resourceTrigger.resource",
+      "eventTrigger.resource",
+      "canFilterBy.resource",
+      "notificationShape.resource"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "trigger-description": [
+      "string",
+      "resourceTrigger.description"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Substance": {
+    "category": [
+      "token",
+      "category"
+    ],
+    "code": [
+      "token",
+      "code.concept",
+      "ingredient.substanceCodeableConcept"
+    ],
+    "code-reference": [
+      "reference",
+      "code.reference"
+    ],
+    "expiry": [
+      "date",
+      "expiry"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "quantity": [
+      "quantity"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "substance-reference": [
+      "reference",
+      "ingredient.substanceReference"
+    ]
+  },
+  "SubstanceDefinition": {
+    "classification": [
+      "token",
+      "classification"
+    ],
+    "code": [
+      "token",
+      "code.code"
+    ],
+    "domain": [
+      "token",
+      "domain"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "name": [
+      "string",
+      "name.name"
+    ]
+  },
+  "SubstanceNucleicAcid": {},
+  "SubstancePolymer": {},
+  "SubstanceProtein": {},
+  "SubstanceReferenceInformation": {},
+  "SubstanceSourceMaterial": {},
+  "SupplyDelivery": {
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "receiver": [
+      "reference",
+      "receiver"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "supplier": [
+      "reference",
+      "supplier"
+    ]
+  },
+  "SupplyRequest": {
+    "category": [
+      "token",
+      "category"
+    ],
+    "date": [
+      "date",
+      "authoredOn"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "deliverFor"
+    ],
+    "requester": [
+      "reference",
+      "requester"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "deliverTo"
+    ],
+    "supplier": [
+      "reference",
+      "supplier"
+    ]
+  },
+  "Task": {
+    "actor": [
+      "reference",
+      "performer.actor"
+    ],
+    "authored-on": [
+      "date",
+      "authoredOn"
+    ],
+    "based-on": [
+      "reference",
+      "basedOn"
+    ],
+    "business-status": [
+      "token",
+      "businessStatus"
+    ],
+    "code": [
+      "token",
+      "code"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "focus": [
+      "reference",
+      "focus"
+    ],
+    "group-identifier": [
+      "token",
+      "groupIdentifier"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "intent": [
+      "token",
+      "intent"
+    ],
+    "modified": [
+      "date",
+      "lastModified"
+    ],
+    "output": [
+      "reference",
+      "output.valueReference"
+    ],
+    "owner": [
+      "reference",
+      "owner"
+    ],
+    "part-of": [
+      "reference",
+      "partOf"
+    ],
+    "patient": [
+      "reference",
+      "for"
+    ],
+    "performer": [
+      "token",
+      "requestedPerformer.concept"
+    ],
+    "period": [
+      "date",
+      "executionPeriod"
+    ],
+    "priority": [
+      "token",
+      "priority"
+    ],
+    "requestedperformer-reference": [
+      "reference",
+      "requestedPerformer.reference"
+    ],
+    "requester": [
+      "reference",
+      "requester"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "subject": [
+      "reference",
+      "for"
+    ]
+  },
+  "TerminologyCapabilities": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "TestPlan": {
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "scope": [
+      "reference",
+      "scope"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ]
+  },
+  "TestReport": {
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "issued": [
+      "date",
+      "issued"
+    ],
+    "participant": [
+      "uri",
+      "participant.uri"
+    ],
+    "result": [
+      "token",
+      "result"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "tester": [
+      "string",
+      "tester"
+    ],
+    "testscript": [
+      "reference",
+      "testScript"
+    ]
+  },
+  "TestScript": {
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "scope-artifact": [
+      "reference",
+      "scope.artifact"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "testscript-capability": [
+      "string",
+      "metadata.capability.description"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "Transport": {
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  },
+  "ValueSet": {
+    "code": [
+      "token",
+      "expansion.contains.code",
+      "compose.include.concept.code"
+    ],
+    "context": [
+      "token",
+      "useContext.valueCodeableConcept"
+    ],
+    "context-quantity": [
+      "quantity",
+      "useContext.valueQuantity",
+      "useContext.valueRange"
+    ],
+    "context-type": [
+      "token",
+      "useContext.code"
+    ],
+    "date": [
+      "date"
+    ],
+    "description": [
+      "string",
+      "description"
+    ],
+    "effective": [
+      "date",
+      "effectivePeriod"
+    ],
+    "expansion": [
+      "uri",
+      "expansion.identifier"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "jurisdiction": [
+      "token",
+      "jurisdiction"
+    ],
+    "name": [
+      "string",
+      "name"
+    ],
+    "publisher": [
+      "string",
+      "publisher"
+    ],
+    "reference": [
+      "uri",
+      "compose.include.system"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "title": [
+      "string",
+      "title"
+    ],
+    "topic": [
+      "token",
+      "topic"
+    ],
+    "url": [
+      "uri",
+      "url"
+    ],
+    "version": [
+      "token",
+      "version"
+    ]
+  },
+  "VerificationResult": {
+    "attestation-method": [
+      "token",
+      "attestation.communicationMethod"
+    ],
+    "attestation-onbehalfof": [
+      "reference",
+      "attestation.onBehalfOf"
+    ],
+    "attestation-who": [
+      "reference",
+      "attestation.who"
+    ],
+    "primarysource-date": [
+      "date",
+      "primarySource.validationDate"
+    ],
+    "primarysource-type": [
+      "token",
+      "primarySource.type"
+    ],
+    "primarysource-who": [
+      "reference",
+      "primarySource.who"
+    ],
+    "status": [
+      "token",
+      "status"
+    ],
+    "status-date": [
+      "date",
+      "statusDate"
+    ],
+    "target": [
+      "reference",
+      "target"
+    ],
+    "validator-organization": [
+      "reference",
+      "validator.organization"
+    ]
+  },
+  "VisionPrescription": {
+    "datewritten": [
+      "date",
+      "dateWritten"
+    ],
+    "encounter": [
+      "reference",
+      "encounter"
+    ],
+    "identifier": [
+      "token",
+      "identifier"
+    ],
+    "patient": [
+      "reference",
+      "patient"
+    ],
+    "prescriber": [
+      "reference",
+      "prescriber"
+    ],
+    "status": [
+      "token",
+      "status"
+    ]
+  }
+}

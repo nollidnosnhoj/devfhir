@@ -1,0 +1,19 @@
+services:
+  stu3:
+    build: .
+    environment:
+      FHIR_VERSION: STU3
+    ports:
+      - "127.0.0.1:8081:8080"
+  r4:
+    build: .
+    environment:
+      FHIR_VERSION: R4
+    ports:
+      - "127.0.0.1:8082:8080"
+  r5:
+    build: .
+    environment:
+      FHIR_VERSION: R5
+    ports:
+      - "127.0.0.1:8083:8080"

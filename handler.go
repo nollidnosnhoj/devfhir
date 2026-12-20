@@ -10,22 +10,25 @@ import (
 )
 
 // Handler returns all matching resources before sorting, inclusion and paging.
-// The database snapshot is scoped to the requested release and handler call.
-type Handler func(ctx context.Context, db *DB, release, resourceType string, params url.Values) ([]Resource, error)
+// The database snapshot is scoped to the configured release and handler call.
+type Handler func(ctx context.Context, db *DB, resourceType string, params url.Values) ([]Resource, error)
 
 // DB provides read-only access to current resources. Returned documents are
 // detached copies so handlers can safely customize their response.
 type DB struct {
 	tx      *memdb.Txn
-	release string
+	catalog *catalog
 }
+
+// Version reports the configured release (STU3, R4 or R5).
+func (db *DB) Version() string { return db.catalog.version }
 
 // Get returns a current resource by type and logical ID.
 func (db *DB) Get(typ, id string) (Resource, bool) {
-	if catalog[db.release][typ] == nil || !validID.MatchString(id) {
+	if db.catalog.resources[typ] == nil || !validID.MatchString(id) {
 		return nil, false
 	}
-	obj, _ := db.tx.First("docs", "id", db.release+"/"+typ+"/"+id)
+	obj, _ := db.tx.First("docs", "id", typ+"/"+id)
 	if obj == nil {
 		return nil, false
 	}
@@ -44,11 +47,11 @@ func (db *DB) All(typ string) []Resource {
 
 // Search accepts local FHIR filters only. Result controls belong to the HTTP request.
 func (db *DB) Search(typ string, filters url.Values) ([]Resource, error) {
-	if catalog[db.release][typ] == nil {
+	if db.catalog.resources[typ] == nil {
 		return nil, fmt.Errorf("unknown resource type %q", typ)
 	}
 	for k, vals := range filters {
-		if err := validateFilter(db.release, typ, k, vals); err != nil {
+		if err := db.catalog.validateFilter(typ, k, vals); err != nil {
 			return nil, err
 		}
 	}
@@ -61,17 +64,17 @@ func (db *DB) Search(typ string, filters url.Values) ([]Resource, error) {
 
 func (db *DB) find(typ string, filters url.Values) []Resource {
 	var matches []Resource
-	for _, doc := range scan(db.tx, db.release+"/"+typ+"/") {
-		if b := doc.latest().Body; b != nil && matchesAll(db.release, typ, b, filters) {
+	for _, doc := range scan(db.tx, typ+"/") {
+		if b := doc.latest().Body; b != nil && db.catalog.matchesAll(typ, b, filters) {
 			matches = append(matches, b)
 		}
 	}
 	return matches
 }
 
-func validateFilter(v, typ, k string, vals []string) error {
+func (c *catalog) validateFilter(typ, k string, vals []string) error {
 	code, mod, _ := strings.Cut(k, ":")
-	spec := parameter(v, typ, code)
+	spec := c.parameter(typ, code)
 	if spec == nil || !modifier(spec[0], mod) {
 		return fmt.Errorf("unsupported search parameter %s", k)
 	}
