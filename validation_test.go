@@ -136,28 +136,25 @@ func TestCustomValidator(t *testing.T) {
 
 func TestSnapshotRules(t *testing.T) {
 	s := New()
-	v := localValidator{}
 	sd := `{"resourceType":"StructureDefinition","type":"Observation","url":"urn:test","fhirVersion":"4.0.1","snapshot":{"element":[
  {"path":"Observation.value[x]","min":1,"max":"1","type":[{"code":"string"},{"code":"integer"}]},
  {"path":"Observation.identifier","base":{"max":"*"},"max":"1","type":[{"code":"Identifier"}]},
  {"path":"Observation.status","fixedCode":"final"},
  {"path":"Observation.note","max":"0"}]}}`
-	if err := v.load([]byte(sd), s.catalog); err != nil {
+	if err := s.LoadProfiles([]string{writeDefinitions(t, sd)}, map[string][]string{"Observation": {"urn:test"}}); err != nil {
 		t.Fatal(err)
 	}
-	s.Validator = v
 	s.ValidationMode = ValidationStrict
-	s.Profiles["Observation"] = []string{"urn:test"}
 	for _, extra := range []string{`"valueString":1`, `"valueInteger":1.2`, `"valueInteger":true`, `"valueInteger":2,"valueString":"a"`, `"valueString":"a","identifier":[{},{}]`, `"valueString":"a","identifier":{}`, `"valueString":"a","note":[{}]`, `"valueInteger":3,"status":"draft"`} {
 		call(t, s, "POST", "/Observation", `{"resourceType":"Observation",`+extra+`}`, 422)
 	}
 	call(t, s, "POST", "/Observation", `{"resourceType":"Observation","valueInteger":1,"identifier":[{}],"status":"final"}`, 201)
 	for _, invalid := range []string{sd, strings.Replace(sd, "4.0.1", "5.0.0", 1), strings.Replace(sd, "Observation.note", "Patient.note", 1), `{}`} {
-		registry := localValidator{}
+		files := []string{invalid}
 		if invalid == sd {
-			registry = v
+			files = append(files, sd)
 		}
-		if err := registry.load([]byte(invalid), s.catalog); err == nil {
+		if err := New().LoadProfiles([]string{writeDefinitions(t, files...)}, nil); err == nil {
 			t.Fatal("accepted invalid profile")
 		}
 	}

@@ -1,0 +1,14 @@
+server:
+  fhirVersion: R4
+
+validation:
+  mode: strict
+  packages:
+    - name: hl7.fhir.us.core
+      version: "6.1.0"
+  # registry: https://packages.fhir.org
+  # cacheDir: /path/to/writable/cache
+  # offline: true
+  profiles:
+    Patient:
+      - http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient

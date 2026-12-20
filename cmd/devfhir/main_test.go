@@ -1,8 +1,10 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -76,5 +78,27 @@ func TestConfigureValidation(t *testing.T) {
 		if (s.Validator == nil) != (mode == "off") || mode != "off" && string(s.ValidationMode) != mode {
 			t.Fatal(mode)
 		}
+	}
+}
+
+func TestPackageSettings(t *testing.T) {
+	t.Setenv("FHIR_VERSION", "R4")
+	dir := t.TempDir()
+	path := filepath.Join(dir, "server.yaml")
+	cfg := `validation:
+  mode: manual
+  offline: true
+  registry: https://example.invalid
+  cacheDir: cache
+  packages:
+    - name: example.ig
+      version: "1.0.0"
+`
+	if err := os.WriteFile(path, []byte(cfg), 0600); err != nil {
+		t.Fatal(err)
+	}
+	_, _, err := configure([]string{"-config", path})
+	if !errors.Is(err, os.ErrNotExist) || !strings.Contains(err.Error(), filepath.Join(dir, "cache", "example.ig#1.0.0")) {
+		t.Fatal(err)
 	}
 }

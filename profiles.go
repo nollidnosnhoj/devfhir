@@ -1,12 +1,9 @@
 package devfhir
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
 	"reflect"
 	"slices"
 	"strconv"
@@ -14,175 +11,187 @@ import (
 )
 
 type profile struct {
-	typ   string
-	rules []elementRule
+	url      string
+	typ      string
+	elements []Resource
+	rules    []elementRule
 }
 type elementRule struct {
-	path     []string
-	min, max int
-	repeated *bool
-	types    []string
-	fixed    any
-}
-type localValidator map[string]*profile
-
-// LoadProfiles reads local JSON StructureDefinitions and checks configured defaults.
-// Call before serving requests. Directories are scanned once, non-recursively.
-func (s *Server) LoadProfiles(dirs []string, defaults map[string][]string) error {
-	v := localValidator{}
-	for _, dir := range dirs {
-		files, err := os.ReadDir(dir)
-		if err != nil {
-			return err
-		}
-		for _, f := range files {
-			if f.IsDir() || !strings.EqualFold(filepath.Ext(f.Name()), ".json") {
-				continue
-			}
-			path := filepath.Join(dir, f.Name())
-			data, err := os.ReadFile(path)
-			if err != nil {
-				return err
-			}
-			if err = v.load(data, s.catalog); err != nil {
-				return fmt.Errorf("%s: %w", path, err)
-			}
-		}
-	}
-	if len(v) == 0 {
-		return fmt.Errorf("no JSON StructureDefinitions found in validation directories")
-	}
-	for typ, urls := range defaults {
-		for _, u := range urls {
-			if p := v[u]; p == nil || p.typ != typ {
-				return fmt.Errorf("no matching %s profile %q", typ, u)
-			}
-		}
-	}
-	s.Validator = v
-	s.Profiles = defaults
-	return nil
+	path                       []string
+	min, max                   int
+	repeated                   *bool
+	types                      []string
+	fixed                      any
+	pattern                    any
+	binding                    binding
+	slices                     []sliceRule
+	closed, ordered, openAtEnd bool
+	datatype                   *profile
 }
 
-func (v localValidator) load(data []byte, c *catalog) error {
-	type elements struct{ Element []json.RawMessage }
-	var sd struct {
-		ResourceType, URL, Version, Type, FHIRVersion string
-		Snapshot, Differential                        elements
+type element struct {
+	Path, Max, SliceName string
+	Min                  int
+	Base                 struct{ Max string }
+	Type                 []struct {
+		Code    string
+		Profile any
 	}
-	if err := json.Unmarshal(data, &sd); err != nil {
-		return err
+	Binding binding
+	Slicing *struct {
+		Rules         string
+		Ordered       bool
+		Discriminator []struct{ Type, Path string }
 	}
-	if sd.ResourceType != "StructureDefinition" || sd.URL == "" || c.resources[sd.Type] == nil {
-		return fmt.Errorf("expected a StructureDefinition with url and a supported resource type")
-	}
-	if sd.FHIRVersion != "" && sd.FHIRVersion != versions[c.version] {
-		return fmt.Errorf("FHIR %s does not match %s", sd.FHIRVersion, c.version)
-	}
-	if v[sd.URL] != nil {
-		return fmt.Errorf("duplicate profile %s", sd.URL)
-	}
-	entries := sd.Snapshot.Element
-	if len(entries) == 0 {
-		entries = sd.Differential.Element
-	}
-	p := &profile{typ: sd.Type}
-	for _, raw := range entries {
-		var e struct {
-			Path, Max, SliceName string
-			Min                  int
-			Base                 struct{ Max string }
-			Type                 []struct{ Code string }
-			Slicing              json.RawMessage
+}
+
+func (reg *registry) rules(root string, entries []Resource) ([]elementRule, error) {
+	var rules []elementRule
+	groups := map[string]bool{}
+	for _, entry := range entries {
+		if entry["slicing"] != nil {
+			groups[elementID(entry)] = true
 		}
-		if err := json.Unmarshal(raw, &e); err != nil {
-			return err
-		}
-		if e.SliceName != "" || e.Slicing != nil {
-			return fmt.Errorf("%s: slicing is unsupported", e.Path)
-		}
-		if e.Path == sd.Type {
+	}
+	for _, fields := range entries {
+		if group, _, sliced := strings.Cut(elementID(fields), ":"); sliced {
+			if !groups[group] {
+				return nil, fmt.Errorf("%s: missing slicing definition", group)
+			}
 			continue
 		}
-		parts := strings.Split(e.Path, ".")
-		if parts[0] != sd.Type || strings.Contains(e.Path, "..") || strings.HasSuffix(e.Path, ".") {
-			return fmt.Errorf("invalid element path %q", e.Path)
+		e, rule, err := reg.parseRule(root, fields)
+		if err != nil {
+			return nil, err
 		}
-		rule := elementRule{path: parts[1:], min: e.Min, max: -1}
-		if e.Max != "" && e.Max != "*" {
-			n, err := strconv.Atoi(e.Max)
-			if err != nil || n < e.Min {
-				return fmt.Errorf("%s: invalid max %q", e.Path, e.Max)
-			}
-			rule.max = n
+		if e.Path == root {
+			continue
 		}
-		if e.Min < 0 {
-			return fmt.Errorf("%s: negative min", e.Path)
+		rule.datatype, err = reg.datatype(e)
+		if err != nil {
+			return nil, err
 		}
-		// A constrained 0..1 field can still be an array in the base resource.
-		if e.Base.Max != "" || rule.max > 1 || e.Max == "*" {
-			repeated := e.Base.Max != "1"
-			rule.repeated = &repeated
-		}
-		for _, t := range e.Type {
-			if t.Code == "" {
-				return fmt.Errorf("%s: missing type code", e.Path)
-			}
-			rule.types = append(rule.types, t.Code)
-		}
-		var fields map[string]any
-		d := json.NewDecoder(bytes.NewReader(raw))
-		d.UseNumber()
-		if err := d.Decode(&fields); err != nil {
-			return err
-		}
-		for key, value := range fields {
-			if strings.HasPrefix(key, "fixed") {
-				if rule.fixed != nil || value == nil {
-					return fmt.Errorf("%s: invalid fixed value", e.Path)
-				}
-				rule.fixed = value
-				if len(rule.types) == 0 && len(key) > 5 {
-					code := key[5:]
-					rule.types = []string{strings.ToLower(code[:1]) + code[1:]}
-				}
+		if e.Slicing != nil {
+			if err := reg.slices(&rule, e, entries); err != nil {
+				return nil, err
 			}
 		}
-		if strings.Contains(strings.Join(parts[:len(parts)-1], "."), "[x]") {
-			return fmt.Errorf("%s: nested choices are unsupported", e.Path)
-		}
-		if strings.HasSuffix(e.Path, "[x]") && len(rule.types) == 0 {
-			return fmt.Errorf("%s: choice requires type codes", e.Path)
-		}
-		if rule.min != 0 || rule.max >= 0 || rule.fixed != nil || len(rule.types) > 0 || rule.repeated != nil {
-			p.rules = append(p.rules, rule)
+		if rule.min != 0 || rule.max >= 0 || rule.fixed != nil || len(rule.types) > 0 || rule.repeated != nil || rule.closed || len(rule.slices) > 0 || rule.binding.set != nil || rule.pattern != nil {
+			rules = append(rules, rule)
 		}
 	}
-	if len(p.rules) == 0 {
-		return fmt.Errorf("profile has no supported element rules")
+	// Mark primitive ancestors so traversal reads their underscore properties.
+	primitives := map[string]bool{}
+	for _, rule := range rules {
+		if rule.primitive() {
+			primitives[strings.Join(rule.path, ".")] = true
+		}
 	}
-	v[sd.URL] = p
-	if sd.Version != "" {
-		v[sd.URL+"|"+sd.Version] = p
+	for _, rule := range rules {
+		for i := len(rule.path) - 2; i >= 0; i-- {
+			if primitives[strings.Join(rule.path[:i+1], ".")] {
+				rule.path[i] = "_" + rule.path[i]
+			}
+		}
 	}
-	return nil
+	return rules, nil
+}
+func (reg *registry) parseRule(root string, fields Resource) (element, elementRule, error) {
+	var e element
+	var rule elementRule
+	raw, err := json.Marshal(fields)
+	if err != nil {
+		return e, rule, err
+	}
+	if err = json.Unmarshal(raw, &e); err != nil {
+		return e, rule, err
+	}
+	if e.Path == root {
+		return e, rule, nil
+	}
+	parts := strings.Split(e.Path, ".")
+	if parts[0] != root || strings.Contains(e.Path, "..") || strings.HasSuffix(e.Path, ".") {
+		return e, rule, fmt.Errorf("invalid element path %q", e.Path)
+	}
+	rule = elementRule{path: parts[1:], min: e.Min, max: -1}
+	if e.Max != "" && e.Max != "*" {
+		n, err := strconv.Atoi(e.Max)
+		if err != nil || n < e.Min {
+			return e, rule, fmt.Errorf("%s: invalid max %q", e.Path, e.Max)
+		}
+		rule.max = n
+	}
+	if e.Min < 0 {
+		return e, rule, fmt.Errorf("%s: negative min", e.Path)
+	}
+	// A constrained 0..1 field can still be an array in the base resource.
+	if e.Base.Max != "" || rule.max > 1 || e.Max == "*" {
+		repeated := e.Base.Max != "1"
+		rule.repeated = &repeated
+	}
+	for _, t := range e.Type {
+		if t.Code == "" {
+			return e, rule, fmt.Errorf("%s: missing type code", e.Path)
+		}
+		rule.types = append(rule.types, t.Code)
+	}
+	for key, value := range fields {
+		if strings.HasPrefix(key, "pattern") {
+			rule.pattern = value
+		}
+		if strings.HasPrefix(key, "fixed") {
+			if rule.fixed != nil || value == nil {
+				return e, rule, fmt.Errorf("%s: invalid fixed value", e.Path)
+			}
+			rule.fixed = value
+			if len(rule.types) == 0 && len(key) > 5 {
+				code := key[5:]
+				rule.types = []string{strings.ToLower(code[:1]) + code[1:]}
+			}
+		}
+	}
+	if strings.Contains(strings.Join(parts[:len(parts)-1], "."), "[x]") {
+		return e, rule, fmt.Errorf("%s: nested choices are unsupported", e.Path)
+	}
+	if strings.HasSuffix(e.Path, "[x]") && len(rule.types) == 0 && rule.max != 0 {
+		return e, rule, fmt.Errorf("%s: choice requires type codes", e.Path)
+	}
+
+	rule.binding = e.Binding
+	if err := reg.bind(&rule.binding); err != nil {
+		return e, rule, err
+	}
+	return e, rule, nil
 }
 
-func (v localValidator) Validate(ctx context.Context, body Resource, urls []string) ([]Issue, error) {
+func (v *registry) Validate(ctx context.Context, body Resource, urls []string) ([]Issue, error) {
 	typ, _ := body["resourceType"].(string)
 	if len(urls) == 0 {
 		return []Issue{{Severity: "warning", Code: "incomplete", Diagnostics: "No profile selected. No profile rules checked."}}, nil
 	}
 	var issues []Issue
 	for _, u := range urls {
-		p := v[u]
-		if p == nil || p.typ != typ {
+		if len(issues) >= maxFindings {
+			break
+		}
+		if v.files["StructureDefinition "+u] == "" {
+			issues = append(issues, problem("not-found", typ, fmt.Sprintf("Unknown profile %q", u)))
+			continue
+		}
+		v.mu.Lock()
+		p, err := v.compile(u)
+		v.mu.Unlock()
+		if err != nil {
+			issues = append(issues, problem("not-supported", typ, err.Error()))
+			continue
+		}
+		if p.typ != typ {
 			issues = append(issues, problem("not-found", typ, fmt.Sprintf("No matching %s profile %q", typ, u)))
 			continue
 		}
 		for _, rule := range p.rules {
 			if len(issues) >= maxFindings {
-				return issues, nil
+				return append(issues, problem("too-costly", typ, "Validation issue limit reached")), nil
 			}
 			if err := ctx.Err(); err != nil {
 				return nil, err
@@ -190,14 +199,30 @@ func (v localValidator) Validate(ctx context.Context, body Resource, urls []stri
 			rule.check(body, typ, rule.path, &issues)
 		}
 	}
-	return issues, nil
+	if len(issues) >= maxFindings {
+		issues = append(issues, problem("too-costly", typ, "Validation issue limit reached"))
+	}
+	// Imported profiles can repeat constraints already present in the snapshot.
+	unique := issues[:0]
+	for _, issue := range issues {
+		if !slices.ContainsFunc(unique, func(prev Issue) bool {
+			return prev.Code == issue.Code && prev.Severity == issue.Severity && prev.Diagnostics == issue.Diagnostics && slices.Equal(prev.Expression, issue.Expression)
+		}) {
+			unique = append(unique, issue)
+		}
+	}
+	return unique, nil
 }
 
-// Bound diagnostic allocation for large invalid arrays. Only errors enter this list.
+// Bound diagnostic allocation for large invalid arrays.
 const maxFindings = 100
 
 // Check each repeated parent independently so one sibling cannot satisfy another's minimum.
 func (r elementRule) check(parent Resource, path string, parts []string, issues *[]Issue) {
+	if name, ok := strings.CutPrefix(parts[0], "_"); ok && len(parts) > 1 {
+		r.checkMetadata(parent, name, path+"."+name, parts[1:], issues)
+		return
+	}
 	name := parts[0]
 	path += "." + name
 	raw, found := parent[name]
@@ -247,13 +272,25 @@ func (r elementRule) check(parent Resource, path string, parts []string, issues 
 				return
 			}
 			raw, found = value, true
-			path = strings.TrimSuffix(path, name) + key
+			name = key
+			path = strings.TrimSuffix(path, parts[0]) + key
 			r.types = []string{r.types[idx]}
 		}
 	}
+	var metadata []bool
+	if meta, ok := parent["_"+name]; ok && r.primitive() {
+		metadata = checkPrimitiveMetadata(raw, found, meta, r.repeated, path, issues)
+	}
 	values, array := raw.([]any)
+	if !found && len(metadata) > 0 {
+		values = make([]any, len(metadata))
+		_, array = parent["_"+name].([]any)
+	}
 	if found && !array {
 		values = []any{raw}
+	}
+	if len(r.slices) > 0 || r.closed {
+		r.checkSlices(values, path, array, issues)
 	}
 	if found && r.repeated != nil && array != *r.repeated {
 		report("structure", "Unexpected array or scalar representation")
@@ -275,16 +312,31 @@ func (r elementRule) check(parent Resource, path string, parts []string, issues 
 		if array {
 			field += fmt.Sprintf("[%d]", i)
 		}
-		if val == nil {
-			*issues = append(*issues, problem("structure", field, "Unexpected null value"))
+		if val == nil && i < len(metadata) && metadata[i] && r.fixed == nil && r.pattern == nil && (array || !found) {
 			continue
 		}
-		if len(r.types) > 0 && !matchesType(val, r.types) {
-			*issues = append(*issues, problem("structure", field, "Expected "+strings.Join(r.types, " or ")))
+		r.checkValue(val, field, issues)
+	}
+}
+func (r elementRule) checkValue(val any, field string, issues *[]Issue) {
+	if obj, ok := val.(Resource); ok && r.datatype != nil {
+		for _, sub := range r.datatype.rules {
+			sub.check(obj, field, sub.path, issues)
 		}
-		if r.fixed != nil && !reflect.DeepEqual(val, r.fixed) {
-			*issues = append(*issues, problem("value", field, "Value differs from the fixed profile value"))
-		}
+	}
+	if val == nil {
+		*issues = append(*issues, problem("structure", field, "Unexpected null value"))
+		return
+	}
+	if len(r.types) > 0 && !matchesType(val, r.types) {
+		*issues = append(*issues, problem("structure", field, "Expected "+strings.Join(r.types, " or ")))
+	}
+	r.binding.check(val, field, issues)
+	if r.pattern != nil && !patternMatches(val, r.pattern) {
+		*issues = append(*issues, problem("value", field, "Value does not match profile pattern"))
+	}
+	if r.fixed != nil && !reflect.DeepEqual(val, r.fixed) {
+		*issues = append(*issues, problem("value", field, "Value differs from the fixed profile value"))
 	}
 }
 

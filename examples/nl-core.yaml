@@ -1,0 +1,8 @@
+validation:
+  mode: strict
+  packages:
+    - name: nictiz.fhir.nl.r4.nl-core
+      version: 0.12.1-beta.1
+  profiles:
+    Patient:
+      - http://nictiz.nl/fhir/StructureDefinition/nl-core-Patient
