@@ -21,6 +21,7 @@ var validID = regexp.MustCompile(`^[A-Za-z0-9.-]{1,64}$`)
 type Resource = map[string]any
 type Server struct {
 	Validator         Validator
+	dynamic           bool
 	ValidationMode    ValidationMode
 	Profiles          map[string][]string
 	catalog           *catalog
@@ -57,7 +58,13 @@ func NewWithVersion(version string) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	db, err := memdb.NewMemDB(&memdb.DBSchema{Tables: map[string]*memdb.TableSchema{"docs": {Name: "docs", Indexes: map[string]*memdb.IndexSchema{"id": {Name: "id", Unique: true, Indexer: &memdb.StringFieldIndex{Field: "Key"}}}}}})
+	schema := &memdb.DBSchema{Tables: map[string]*memdb.TableSchema{}}
+	for _, name := range []string{"docs", "validation"} {
+		schema.Tables[name] = &memdb.TableSchema{Name: name, Indexes: map[string]*memdb.IndexSchema{
+			"id": {Name: "id", Unique: true, Indexer: &memdb.StringFieldIndex{Field: "Key"}},
+		}}
+	}
+	db, err := memdb.NewMemDB(schema)
 	if err != nil {
 		return nil, err
 	}
@@ -220,14 +227,21 @@ func (s *Server) interact(w http.ResponseWriter, r *http.Request, shared *memdb.
 			fail(w, 400, "Expected one matching JSON resource with matching id for PUT")
 			return
 		}
+	}
+	key := typ + "/" + id
+	tx := shared
+	// Only dynamic validation needs to pin a registry to the write transaction.
+	if tx == nil && body != nil && s.dynamic {
+		tx = s.db.Txn(true)
+		defer tx.Abort()
+	}
+	if body != nil {
 		var ok bool
-		findings, ok = s.validateWrite(w, r, body)
+		findings, ok = s.validateWrite(w, r, body, tx)
 		if !ok {
 			return
 		}
 	}
-	key := typ + "/" + id
-	tx := shared
 	if tx == nil {
 		tx = s.db.Txn(r.Method != "GET")
 		defer tx.Abort()
@@ -289,6 +303,12 @@ func (s *Server) interact(w http.ResponseWriter, r *http.Request, shared *memdb.
 	if err := tx.Insert("docs", next); err != nil {
 		fail(w, 500, err.Error())
 		return
+	}
+	if s.dynamic && (typ == "StructureDefinition" || typ == "ValueSet" || typ == "CodeSystem") {
+		if err := s.refreshRegistry(tx); err != nil {
+			send(w, 422, outcome("invalid", err.Error()))
+			return
+		}
 	}
 	if shared == nil {
 		tx.Commit()

@@ -1,0 +1,7 @@
+server:
+  fhirVersion: R4
+validation:
+  mode: strict
+  dynamic: true
+  fhirPath: true
+  # terminologyServer: http://127.0.0.1:8090/fhir

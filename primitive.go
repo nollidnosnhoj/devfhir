@@ -15,7 +15,7 @@ func (r elementRule) primitive() bool {
 
 // Primitive values and their metadata occupy parallel JSON properties. A
 // missing metadata entry must still be checked for required child extensions.
-func (r elementRule) checkMetadata(parent Resource, name, path string, parts []string, issues *[]Issue) {
+func (r elementRule) checkMetadata(run *validationRun, parent Resource, name, path string, parts []string, issues *[]Issue) {
 	raw, hasValue := parent[name]
 	meta, hasMeta := parent["_"+name]
 	if !hasValue && !hasMeta {
@@ -25,7 +25,7 @@ func (r elementRule) checkMetadata(parent Resource, name, path string, parts []s
 	items, ma := meta.([]any)
 	if !va && !ma {
 		obj, _ := meta.(Resource)
-		r.check(obj, path, parts, issues)
+		r.check(run, obj, path, parts, issues)
 		return
 	}
 	for i := 0; i < max(len(values), len(items)) && len(*issues) < maxFindings; i++ {
@@ -33,7 +33,7 @@ func (r elementRule) checkMetadata(parent Resource, name, path string, parts []s
 		if i < len(items) {
 			obj, _ = items[i].(Resource)
 		}
-		r.check(obj, fmt.Sprintf("%s[%d]", path, i), parts, issues)
+		r.check(run, obj, fmt.Sprintf("%s[%d]", path, i), parts, issues)
 	}
 }
 

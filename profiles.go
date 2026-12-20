@@ -17,6 +17,7 @@ type profile struct {
 	rules    []elementRule
 }
 type elementRule struct {
+	invariants                 []invariant
 	path                       []string
 	min, max                   int
 	repeated                   *bool
@@ -30,6 +31,7 @@ type elementRule struct {
 }
 
 type element struct {
+	Constraint           []invariant
 	Path, Max, SliceName string
 	Min                  int
 	Base                 struct{ Max string }
@@ -65,6 +67,9 @@ func (reg *registry) rules(root string, entries []Resource) ([]elementRule, erro
 			return nil, err
 		}
 		if e.Path == root {
+			if len(rule.invariants) > 0 {
+				rules = append(rules, rule)
+			}
 			continue
 		}
 		rule.datatype, err = reg.datatype(e)
@@ -76,7 +81,7 @@ func (reg *registry) rules(root string, entries []Resource) ([]elementRule, erro
 				return nil, err
 			}
 		}
-		if rule.min != 0 || rule.max >= 0 || rule.fixed != nil || len(rule.types) > 0 || rule.repeated != nil || rule.closed || len(rule.slices) > 0 || rule.binding.set != nil || rule.pattern != nil {
+		if len(rule.invariants) > 0 || rule.min != 0 || rule.max >= 0 || rule.fixed != nil || len(rule.types) > 0 || rule.repeated != nil || rule.closed || len(rule.slices) > 0 || rule.binding.set != nil || rule.pattern != nil {
 			rules = append(rules, rule)
 		}
 	}
@@ -106,6 +111,12 @@ func (reg *registry) parseRule(root string, fields Resource) (element, elementRu
 	if err = json.Unmarshal(raw, &e); err != nil {
 		return e, rule, err
 	}
+	if reg.fhirPath {
+		rule.invariants, err = compileInvariants(e.Constraint)
+		if err != nil {
+			return e, rule, err
+		}
+	}
 	if e.Path == root {
 		return e, rule, nil
 	}
@@ -113,7 +124,7 @@ func (reg *registry) parseRule(root string, fields Resource) (element, elementRu
 	if parts[0] != root || strings.Contains(e.Path, "..") || strings.HasSuffix(e.Path, ".") {
 		return e, rule, fmt.Errorf("invalid element path %q", e.Path)
 	}
-	rule = elementRule{path: parts[1:], min: e.Min, max: -1}
+	rule = elementRule{invariants: rule.invariants, path: parts[1:], min: e.Min, max: -1}
 	if e.Max != "" && e.Max != "*" {
 		n, err := strconv.Atoi(e.Max)
 		if err != nil || n < e.Min {
@@ -169,6 +180,11 @@ func (v *registry) Validate(ctx context.Context, body Resource, urls []string) (
 	if len(urls) == 0 {
 		return []Issue{{Severity: "warning", Code: "incomplete", Diagnostics: "No profile selected. No profile rules checked."}}, nil
 	}
+	run, cancel, err := v.startRun(ctx, body)
+	if err != nil {
+		return nil, err
+	}
+	defer cancel()
 	var issues []Issue
 	for _, u := range urls {
 		if len(issues) >= maxFindings {
@@ -196,7 +212,10 @@ func (v *registry) Validate(ctx context.Context, body Resource, urls []string) (
 			if err := ctx.Err(); err != nil {
 				return nil, err
 			}
-			rule.check(body, typ, rule.path, &issues)
+			rule.check(run, body, typ, rule.path, &issues)
+			if run.err != nil {
+				return nil, run.err
+			}
 		}
 	}
 	if len(issues) >= maxFindings {
@@ -218,9 +237,13 @@ func (v *registry) Validate(ctx context.Context, body Resource, urls []string) (
 const maxFindings = 100
 
 // Check each repeated parent independently so one sibling cannot satisfy another's minimum.
-func (r elementRule) check(parent Resource, path string, parts []string, issues *[]Issue) {
+func (r elementRule) check(run *validationRun, parent Resource, path string, parts []string, issues *[]Issue) {
+	if len(parts) == 0 {
+		run.evaluate(r.invariants, parent, path, issues)
+		return
+	}
 	if name, ok := strings.CutPrefix(parts[0], "_"); ok && len(parts) > 1 {
-		r.checkMetadata(parent, name, path+"."+name, parts[1:], issues)
+		r.checkMetadata(run, parent, name, path+"."+name, parts[1:], issues)
 		return
 	}
 	name := parts[0]
@@ -232,7 +255,7 @@ func (r elementRule) check(parent Resource, path string, parts []string, issues 
 		}
 		switch x := raw.(type) {
 		case Resource:
-			r.check(x, path, parts[1:], issues)
+			r.check(run, x, path, parts[1:], issues)
 		case []any:
 			for i, v := range x {
 				if len(*issues) >= maxFindings {
@@ -241,7 +264,7 @@ func (r elementRule) check(parent Resource, path string, parts []string, issues 
 				child, ok := v.(Resource)
 				sub := fmt.Sprintf("%s[%d]", path, i)
 				if ok {
-					r.check(child, sub, parts[1:], issues)
+					r.check(run, child, sub, parts[1:], issues)
 				} else {
 					*issues = append(*issues, problem("structure", sub, "Expected object"))
 				}
@@ -290,7 +313,7 @@ func (r elementRule) check(parent Resource, path string, parts []string, issues 
 		values = []any{raw}
 	}
 	if len(r.slices) > 0 || r.closed {
-		r.checkSlices(values, path, array, issues)
+		r.checkSlices(run, values, path, array, issues)
 	}
 	if found && r.repeated != nil && array != *r.repeated {
 		report("structure", "Unexpected array or scalar representation")
@@ -315,13 +338,13 @@ func (r elementRule) check(parent Resource, path string, parts []string, issues 
 		if val == nil && i < len(metadata) && metadata[i] && r.fixed == nil && r.pattern == nil && (array || !found) {
 			continue
 		}
-		r.checkValue(val, field, issues)
+		r.checkValue(run, val, field, issues)
 	}
 }
-func (r elementRule) checkValue(val any, field string, issues *[]Issue) {
+func (r elementRule) checkValue(run *validationRun, val any, field string, issues *[]Issue) {
 	if obj, ok := val.(Resource); ok && r.datatype != nil {
 		for _, sub := range r.datatype.rules {
-			sub.check(obj, field, sub.path, issues)
+			sub.check(run, obj, field, sub.path, issues)
 		}
 	}
 	if val == nil {
@@ -331,7 +354,8 @@ func (r elementRule) checkValue(val any, field string, issues *[]Issue) {
 	if len(r.types) > 0 && !matchesType(val, r.types) {
 		*issues = append(*issues, problem("structure", field, "Expected "+strings.Join(r.types, " or ")))
 	}
-	r.binding.check(val, field, issues)
+	run.evaluate(r.invariants, val, field, issues)
+	r.binding.check(run, val, field, issues)
 	if r.pattern != nil && !patternMatches(val, r.pattern) {
 		*issues = append(*issues, problem("value", field, "Value does not match profile pattern"))
 	}

@@ -18,7 +18,7 @@ type discriminator struct {
 	expected any
 	profile  *profile
 	code     string
-	set      *codeSet
+	binding  binding
 }
 
 func patternMatches(val, pattern any) bool {
@@ -56,10 +56,10 @@ func patternMatches(val, pattern any) bool {
 	return true
 }
 
-func (d discriminator) matches(v any) bool {
+func (d discriminator) matches(run *validationRun, v any) bool {
 	if len(d.path) == 0 {
-		if d.set != nil {
-			return d.set.contains(v)
+		if d.binding.set != nil {
+			return d.binding.contains(run, v)
 		}
 		if d.profile != nil {
 			obj, ok := v.(Resource)
@@ -68,7 +68,7 @@ func (d discriminator) matches(v any) bool {
 			}
 			var findings []Issue
 			for _, sub := range d.profile.rules {
-				sub.check(obj, d.profile.typ, sub.path, &findings)
+				sub.check(run, obj, d.profile.typ, sub.path, &findings)
 				for _, issue := range findings {
 					if issue.Severity == "error" || issue.Severity == "fatal" {
 						return false
@@ -82,7 +82,7 @@ func (d discriminator) matches(v any) bool {
 	}
 	if list, ok := v.([]any); ok {
 		for _, item := range list {
-			if d.matches(item) {
+			if d.matches(run, item) {
 				return true
 			}
 		}
@@ -94,7 +94,7 @@ func (d discriminator) matches(v any) bool {
 	}
 	child := obj[d.path[0]]
 	d.path = d.path[1:]
-	return d.matches(child)
+	return d.matches(run, child)
 }
 
 func (r *registry) datatype(e element) (*profile, error) {
@@ -130,7 +130,7 @@ func (d *discriminator) constraint(rule elementRule) {
 		d.expected = rule.pattern
 	}
 	if d.expected == nil && rule.binding.Strength == "required" {
-		d.set = rule.binding.set
+		d.binding = rule.binding
 	}
 }
 
@@ -200,7 +200,7 @@ func (r *registry) slices(rule *elementRule, e element, entries []Resource) erro
 					for _, sub := range slice.rules {
 						if strings.Join(sub.path, ".") == disc.Path {
 							test.constraint(sub)
-							if test.expected != nil || test.set != nil {
+							if test.expected != nil || test.binding.set != nil {
 								break
 							}
 						}
@@ -209,7 +209,7 @@ func (r *registry) slices(rule *elementRule, e element, entries []Resource) erro
 						test.expected = p.url
 					}
 				}
-				if test.expected == nil && (test.set == nil || test.set.incomplete) {
+				if test.expected == nil && (test.binding.set == nil || test.binding.set.incomplete && r.terminology == nil) {
 					return fmt.Errorf("%s: unresolved discriminator %s", id, disc.Path)
 				}
 			default:
@@ -226,7 +226,7 @@ func (r *registry) slices(rule *elementRule, e element, entries []Resource) erro
 	return nil
 }
 
-func (r elementRule) checkSlices(values []any, path string, array bool, issues *[]Issue) {
+func (r elementRule) checkSlices(run *validationRun, values []any, path string, array bool, issues *[]Issue) {
 	counts := make([]int, len(r.slices))
 	last := -1
 	open := false
@@ -248,7 +248,7 @@ func (r elementRule) checkSlices(values []any, path string, array bool, issues *
 					}
 					continue
 				}
-				if !test.matches(value) {
+				if !test.matches(run, value) {
 					continue next
 				}
 			}
@@ -264,10 +264,10 @@ func (r elementRule) checkSlices(values []any, path string, array bool, issues *
 			counts[j]++
 			if obj, ok := value.(Resource); ok {
 				for _, rule := range s.rules {
-					rule.check(obj, field, rule.path, issues)
+					rule.check(run, obj, field, rule.path, issues)
 				}
 			}
-			s.item.checkValue(value, field, issues)
+			s.item.checkValue(run, value, field, issues)
 		}
 		if !matched {
 			open = true

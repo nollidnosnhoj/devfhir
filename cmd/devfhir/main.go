@@ -39,11 +39,12 @@ func configure(args []string) (*devfhir.Server, string, error) {
 	cfg := struct {
 		Server     settings `yaml:"server"`
 		Validation struct {
-			devfhir.PackageConfig `yaml:",inline"`
-			Enabled               *bool                  `yaml:"enabled"`
-			Mode                  devfhir.ValidationMode `yaml:"mode"`
-			Directories           []string               `yaml:"directories"`
-			Profiles              map[string][]string    `yaml:"profiles"`
+			devfhir.ValidationOptions `yaml:",inline"`
+			devfhir.PackageConfig     `yaml:",inline"`
+			Enabled                   *bool                  `yaml:"enabled"`
+			Mode                      devfhir.ValidationMode `yaml:"mode"`
+			Directories               []string               `yaml:"directories"`
+			Profiles                  map[string][]string    `yaml:"profiles"`
 		} `yaml:"validation"`
 	}{Server: settings{Version: "R4", Host: "127.0.0.1", Port: 8080}}
 	if *path != "" {
@@ -102,7 +103,7 @@ func configure(args []string) (*devfhir.Server, string, error) {
 		if v.CacheDir != "" && !filepath.IsAbs(v.CacheDir) {
 			v.CacheDir = filepath.Join(filepath.Dir(*path), v.CacheDir)
 		}
-		if err := s.LoadValidation(v.Directories, v.Profiles, v.PackageConfig); err != nil {
+		if err := s.ConfigureValidation(v.Directories, v.Profiles, v.PackageConfig, v.ValidationOptions); err != nil {
 			return nil, "", fmt.Errorf("validation: %w", err)
 		}
 		s.ValidationMode = v.Mode

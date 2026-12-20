@@ -1,0 +1,24 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "active-patient",
+  "url": "https://example.org/StructureDefinition/active-patient",
+  "name": "ActivePatient",
+  "status": "draft",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Patient",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Patient",
+  "derivation": "constraint",
+  "differential": {
+    "element": [{
+      "id": "Patient",
+      "path": "Patient",
+      "constraint": [{
+        "key": "active-1",
+        "severity": "error",
+        "human": "Active patients require a name",
+        "expression": "active = true implies name.exists()"
+      }]
+    }]
+  }
+}

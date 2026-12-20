@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+
+	"github.com/hashicorp/go-memdb"
 )
 
 // Validator implementations must be safe for concurrent calls and treat the resource as read-only.
@@ -47,7 +49,7 @@ func (s *Server) validationEnabled() bool {
 	return s.ValidationMode != "" && s.ValidationMode != ValidationOff
 }
 
-func (s *Server) validate(ctx context.Context, body Resource, explicit []string) ([]Issue, error) {
+func (s *Server) validate(ctx context.Context, body Resource, explicit []string, tx *memdb.Txn) ([]Issue, error) {
 	if s.Validator == nil {
 		return nil, fmt.Errorf("validation enabled without a validator")
 	}
@@ -86,7 +88,7 @@ func (s *Server) validate(ctx context.Context, body Resource, explicit []string)
 			}
 		}
 	}
-	findings, err := s.Validator.Validate(ctx, body, profiles)
+	findings, err := s.currentValidator(tx).Validate(ctx, body, profiles)
 	return append(issues, findings...), err
 }
 
@@ -111,7 +113,7 @@ func (s *Server) validateOperation(w http.ResponseWriter, r *http.Request, typ s
 		fail(w, 400, "Expected one matching JSON resource")
 		return
 	}
-	issues, err := s.validate(r.Context(), body, q["profile"])
+	issues, err := s.validate(r.Context(), body, q["profile"], nil)
 	if err != nil {
 		fail(w, 500, err.Error())
 		return
@@ -119,11 +121,11 @@ func (s *Server) validateOperation(w http.ResponseWriter, r *http.Request, typ s
 	send(w, 200, validationOutcome(issues))
 }
 
-func (s *Server) validateWrite(w http.ResponseWriter, r *http.Request, body Resource) (Resource, bool) {
+func (s *Server) validateWrite(w http.ResponseWriter, r *http.Request, body Resource, tx *memdb.Txn) (Resource, bool) {
 	if !s.validationEnabled() || s.ValidationMode == ValidationManual {
 		return nil, true
 	}
-	issues, err := s.validate(r.Context(), body, nil)
+	issues, err := s.validate(r.Context(), body, nil, tx)
 	if err != nil {
 		fail(w, 500, err.Error())
 		return nil, false

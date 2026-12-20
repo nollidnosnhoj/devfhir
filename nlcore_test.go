@@ -41,6 +41,22 @@ func TestNLCorePatient(t *testing.T) {
 	if call(t, s, "GET", "/Patient", "", 200)["total"] != float64(1) {
 		t.Fatal("invalid patient persisted")
 	}
+	if err := s.ConfigureValidation(nil, map[string][]string{"Patient": {url}}, cfg, ValidationOptions{FHIRPath: true}); err != nil {
+		t.Fatal(err)
+	}
+	warnings := map[string]bool{}
+	for _, raw := range call(t, s, "POST", "/Patient/$validate", good, 200)["issue"].([]any) {
+		i := raw.(Resource)
+		if i["severity"] != "warning" || i["code"] != "invariant" {
+			t.Fatal(i)
+		}
+		key, _, _ := strings.Cut(i["diagnostics"].(string), ":")
+		warnings[key] = true
+	}
+	if !warnings["dom-6"] || !warnings["nl-core-NameInformation-01"] {
+		t.Fatal(warnings)
+	}
+	call(t, s, "POST", "/Patient", good, 201)
 }
 
 func TestDatatypeDiscriminators(t *testing.T) {

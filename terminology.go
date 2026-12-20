@@ -3,7 +3,7 @@ package devfhir
 import (
 	"encoding/json"
 	"fmt"
-	"os"
+
 	"strings"
 )
 
@@ -68,7 +68,7 @@ func (r *registry) expand(key string) (*codeSet, error) {
 		s.incomplete = true
 		return s, nil
 	}
-	data, err := os.ReadFile(file)
+	data, err := r.read(file)
 	if err != nil {
 		return nil, err
 	}
@@ -142,15 +142,15 @@ func (r *registry) expand(key string) (*codeSet, error) {
 	return s, nil
 }
 
-func (b binding) check(value any, path string, issues *[]Issue) {
+func (b binding) check(run *validationRun, value any, path string, issues *[]Issue) {
 	if b.set == nil {
 		return
 	}
-	if b.set.incomplete {
+	if b.set.incomplete && run.terminology == nil {
 		*issues = append(*issues, Issue{"warning", "incomplete", "Cannot fully expand local ValueSet " + b.ValueSet, []string{path}})
 		return
 	}
-	if b.set.contains(value) {
+	if b.contains(run, value) || run.err != nil {
 		return
 	}
 	issue := problem("code-invalid", path, "No code in "+b.ValueSet)
@@ -176,4 +176,35 @@ func (s *codeSet) contains(value any) bool {
 		}
 	}
 	return false
+}
+
+// Reuse the result when both a discriminator and a binding check the same code.
+type terminologyKey struct{ url, value string }
+
+func (b binding) contains(run *validationRun, value any) bool {
+	if !b.set.incomplete {
+		return b.set.contains(value)
+	}
+	if run.err != nil || run.terminology == nil {
+		return false
+	}
+	data, err := json.Marshal(value)
+	if err != nil {
+		run.err = err
+		return false
+	}
+	key := terminologyKey{b.ValueSet, string(data)}
+	if answer, ok := run.results[key]; ok {
+		return answer
+	}
+	if run.results == nil {
+		run.results = map[terminologyKey]bool{}
+	}
+	answer, err := run.terminology.validateCode(run.ctx, b.ValueSet, value)
+	if err != nil {
+		run.err = err
+		return false
+	}
+	run.results[key] = answer
+	return answer
 }

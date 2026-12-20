@@ -1,6 +1,6 @@
 # devfhir
 
-A Go 1.22+ JSON FHIR server for small, synthetic test datasets. Run from this directory.
+A Go 1.24.1+ JSON FHIR server for small, synthetic test datasets. Run from this directory.
 
 ```sh
 go run ./cmd/devfhir -queries queries.json
@@ -157,14 +157,54 @@ curl 'http://127.0.0.1:8080/Patient/$validate' \
 
 Run `DEVFHIR_TEST_NL_CORE=1 go test -count=1 -run '^TestNLCorePatient$' .` to exercise the published package. Set `DEVFHIR_TEST_CACHE` to choose the package cache directory and `DEVFHIR_TEST_OFFLINE=1` to require a populated cache. Ordinary tests use local fixtures.
 
+### Dynamic registration and FHIRPath
+
+Start with `go run ./cmd/devfhir -config examples/advanced.yaml`. This example enables `validation.dynamic` and `validation.fhirPath` in strict mode. Both options default to false. Register the [example profile](examples/active-patient.json) from another terminal and submit an active Patient without a name.
+
+```sh
+base=http://127.0.0.1:8080
+curl -i -X PUT "$base/StructureDefinition/active-patient" \
+  -H 'Content-Type: application/fhir+json' --data-binary @examples/active-patient.json
+curl -i "$base/Patient" -H 'Content-Type: application/fhir+json' \
+  -d '{"resourceType":"Patient","meta":{"profile":["https://example.org/StructureDefinition/active-patient"]},"active":true}'
+```
+
+The second request returns HTTP 422 with the invariant `active-1`. Add `"name":[{"family":"Lee"}]` to satisfy it. Registration makes a profile available by canonical URL. Select it using `meta.profile` or the operation's `profile` parameter. Configured defaults must resolve at startup.
+
+- **Dynamic registry.** POST, PUT and DELETE on StructureDefinition, ValueSet and CodeSystem update the native validator. Each canonical must be unique within its resource type, including files and packages. Register dependencies before their consumers. Later entries in a transaction see earlier registrations, and rollback discards them. A rejected registration leaves the previous version active. Dynamic definitions disappear on restart. Enable this only for trusted test clients.
+- **FHIRPath.** The native validator compiles `constraint.expression` with [gofhir/fhirpath](https://pkg.go.dev/github.com/gofhir/fhirpath). It checks the resource and each applicable element, including repeated elements and matched slices. The current item is the focus and `%resource` is the submitted resource. False results use the constraint's severity, key and human message. Empty results pass. Invalid expressions fail profile compilation. Evaluation failures return HTTP 500. XPath-only constraints are skipped. External reference resolution and terminology lookups inside expressions are unavailable.
+
+### Optional FHIR services
+
+Only configure trusted services for your selected release. Use synthetic data. Both integrations are off by default. Package cache `offline` controls package downloads only. The service clients use FHIR JSON, refuse redirects and limit each response to 4 MiB. A failed service call blocks the write in both warn and strict modes.
+
+**Terminology fallback** works alongside native checks. Set `validation.terminologyServer` to a FHIR base URL, for example `http://127.0.0.1:8090/fhir`. When a required or extensible binding cannot be expanded locally, devfhir posts Parameters containing the ValueSet URL, optional version and the submitted code, Coding or CodeableConcept to `ValueSet/$validate-code`. It expects a boolean `result`. Complete local sets take precedence. Identical lookups share a result within one validation request.
+
+**External validation** uses a separate configuration. Run this example on a different address from the validator.
+
+```yaml
+server:
+  port: 8081
+validation:
+  mode: strict
+  externalValidator: http://127.0.0.1:8080
+  profiles:
+    Patient:
+      - https://example.org/StructureDefinition/active-patient
+```
+
+The external server receives the entire submitted resource at `POST /Type/$validate` once per selected profile, or once without a profile if none was selected. It must return HTTP 200 and an OperationOutcome. The upstream server manages its own profiles and terminology. Omit native directories, packages, dynamic registration, FHIRPath and terminology settings in this configuration. Never point the external validator back to the calling server.
+
+For embedding in Go, use `s.ConfigureValidation(directories, profiles, packages, devfhir.ValidationOptions{Dynamic: true, FHIRPath: true})` before serving and set `s.ValidationMode`. The `External` and `Terminology` fields accept the corresponding base URLs.
+
 ### Scope of the native validator
 
 - **Inheritance.** A supplied snapshot takes precedence. Otherwise devfhir follows `baseDefinition` and overlays differential elements by ID, falling back to path and slice name. It rejects circular dependencies and missing custom bases. For standalone local profiles, a missing standard base for the same type leaves only the declared rules. Include the matching FHIR core package for base rules.
 - **Elements.** Checks include min/max cardinality per parent, primitive JSON types, object shape, simple typed choices, exact fixed values and subset patterns. Use `base.max` when a repeating field is constrained to one. Checks run before ID and revision metadata assignment.
-- **Slices and extensions.** Use value or pattern discriminators on simple paths or `$this`, including required bindings to fully expanded ValueSets. Type and profile discriminators support `$this`. The validator resolves a single referenced complex datatype profile per element or slice. It checks primitive extensions through JSON underscore fields such as `_gender` and parallel arrays such as `_given` when the profile declares the primitive type. Slice counts, ordering, open, open-at-end and closed groups are checked. Extension slices can use the canonical URL of a referenced Extension profile. The validator applies its child constraints, including nested extension slices. Supply explicit element IDs for complex slice hierarchies.
-- **Local terminology.** Required bindings reject nonmembers. Extensible bindings report warnings. Primitive codes, Coding and CodeableConcept are supported. Local expansion uses nested `expansion.contains`, explicit include/exclude concepts, complete CodeSystems and simple ValueSet imports. Missing or partial terminology, filters and unsupported intersections produce an `incomplete` warning, which permits writes even in strict mode.
+- **Slices and extensions.** Use value or pattern discriminators on simple paths or `$this`, including required bindings to locally expanded ValueSets or a configured terminology service. Type and profile discriminators support `$this`. The validator resolves a single referenced complex datatype profile per element or slice. It checks primitive extensions through JSON underscore fields such as `_gender` and parallel arrays such as `_given` when the profile declares the primitive type. Slice counts, ordering, open, open-at-end and closed groups are checked. Extension slices can use the canonical URL of a referenced Extension profile. The validator applies its child constraints, including nested extension slices. Supply explicit element IDs for complex slice hierarchies.
+- **Local terminology.** Required bindings reject nonmembers. Extensible bindings report warnings. Primitive codes, Coding and CodeableConcept are supported. Local expansion uses nested `expansion.contains`, explicit include/exclude concepts, complete CodeSystems and simple ValueSet imports. Without a terminology server, missing or partial terminology, filters and unsupported intersections produce an `incomplete` warning, which permits writes even in strict mode.
 
-This is a development validator with partial FHIR coverage. It does not implement full snapshot generation, reslicing, arbitrary discriminator expressions, terminology services, FHIRPath invariants, profiles on multiple alternative datatypes or lexical date and URI checks. Unsupported discriminator types and rules below choice paths fail profile compilation. Other unsupported constraints may be ignored.
+This is a development validator with partial FHIR coverage. It does not implement full snapshot generation, reslicing, arbitrary discriminator expressions, profiles on multiple alternative datatypes or lexical date and URI checks. Unsupported discriminator types and rules below choice paths fail profile compilation. Other unsupported constraints may be ignored.
 
 ### Go integration
 
@@ -240,7 +280,7 @@ Handlers own all filtering. Return the full set of matches with the requested re
 
 ## Scope and verification
 
-This is a partial implementation. It always checks resource type and update IDs. Local profile checks are optional. Remote terminology services and reference resolution are unsupported. It does not convert between releases. XML, PATCH, conditional create/update/delete, chained and composite search, custom operations, subscriptions and full FHIRPath are outside this implementation. Dates use lexical comparisons and prefix matching without timezone normalization. Numeric comparisons omit implicit precision ranges and unit conversion. Search definitions can have partial path coverage. Unknown filters return 400. Request bodies are limited to 8 MiB.
+This is a partial implementation. It always checks resource type and update IDs. Local profile checks are optional. Reference resolution during validation is unsupported. It does not convert between releases. XML, PATCH, conditional create/update/delete, chained and composite search, custom operations, subscriptions and full FHIRPath are outside this implementation. Dates use lexical comparisons and prefix matching without timezone normalization. Numeric comparisons omit implicit precision ranges and unit conversion. Search definitions can have partial path coverage. Unknown filters return 400. Request bodies are limited to 8 MiB.
 
 The embedded catalogs derive resource types and simple search paths from HL7 FHIR release bundles for [STU3](https://hl7.org/fhir/STU3/search.html), [R4](https://hl7.org/fhir/R4/search.html) and [R5](https://hl7.org/fhir/R5/search.html). Run `go generate ./...` to refresh the three JSON files in `catalogs/` from HL7. Normal builds use the checked-in files.
 

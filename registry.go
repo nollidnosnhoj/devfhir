@@ -13,12 +13,16 @@ import (
 )
 
 type registry struct {
-	catalog  *catalog
-	files    map[string]string
-	mu       sync.Mutex // protects lazy compilation, compiled profiles are immutable
-	compiled map[string]*profile
-	building map[string]bool
-	sets     map[string]*codeSet
+	memory      map[string][]byte
+	local       []string
+	fhirPath    bool
+	terminology *service
+	catalog     *catalog
+	files       map[string]string
+	mu          sync.Mutex // protects lazy compilation, compiled profiles are immutable
+	compiled    map[string]*profile
+	building    map[string]bool
+	sets        map[string]*codeSet
 }
 
 func (r *registry) register(f canonical, path string) {
@@ -37,7 +41,40 @@ func (s *Server) LoadProfiles(dirs []string, defaults map[string][]string) error
 
 // LoadValidation installs a complete validation registry before the server starts.
 func (s *Server) LoadValidation(dirs []string, defaults map[string][]string, cfg PackageConfig) error {
-	r := &registry{catalog: s.catalog, files: map[string]string{}, compiled: map[string]*profile{}, building: map[string]bool{}, sets: map[string]*codeSet{}}
+	return s.ConfigureValidation(dirs, defaults, cfg, ValidationOptions{})
+}
+func newRegistry(c *catalog) *registry {
+	return &registry{memory: map[string][]byte{}, catalog: c, files: map[string]string{}, compiled: map[string]*profile{}, building: map[string]bool{}, sets: map[string]*codeSet{}}
+}
+func (r *registry) read(file string) ([]byte, error) {
+	if data, ok := r.memory[file]; ok {
+		return data, nil
+	}
+	return os.ReadFile(file)
+}
+
+// ConfigureValidation installs either a native registry or an external validator before serving.
+func (s *Server) ConfigureValidation(dirs []string, defaults map[string][]string, cfg PackageConfig, opts ValidationOptions) error {
+	if opts.External != "" {
+		if opts.Dynamic || opts.FHIRPath || opts.Terminology != "" || len(dirs)+len(cfg.Packages) > 0 {
+			return fmt.Errorf("externalValidator requires a separate configuration without native validation options")
+		}
+		remote, err := newService(opts.External, s.Client)
+		if err != nil {
+			return err
+		}
+		s.Validator = remote
+		s.Profiles = defaults
+		s.dynamic = false
+		return nil
+	}
+	r := newRegistry(s.catalog)
+	r.fhirPath = opts.FHIRPath
+	var err error
+	r.terminology, err = newService(opts.Terminology, s.Client)
+	if err != nil {
+		return err
+	}
 	var local []string
 	for _, dir := range dirs {
 		files, err := os.ReadDir(dir)
@@ -73,7 +110,7 @@ func (s *Server) LoadValidation(dirs []string, defaults map[string][]string, cfg
 	if err := cfg.install(r); err != nil {
 		return err
 	}
-	if len(local) == 0 && len(cfg.Packages) == 0 {
+	if !opts.Dynamic && len(local) == 0 && len(cfg.Packages) == 0 {
 		return fmt.Errorf("no JSON StructureDefinitions found in validation directories")
 	}
 	for _, u := range local {
@@ -92,6 +129,8 @@ func (s *Server) LoadValidation(dirs []string, defaults map[string][]string, cfg
 			}
 		}
 	}
+	r.local = local
+	s.dynamic = opts.Dynamic
 	s.Validator = r
 	s.Profiles = defaults
 	return nil
@@ -115,7 +154,7 @@ func (r *registry) compile(url string) (*profile, error) {
 	}
 	r.building[file] = true
 	defer delete(r.building, file)
-	data, err := os.ReadFile(file)
+	data, err := r.read(file)
 	if err != nil {
 		return nil, err
 	}
@@ -225,6 +264,12 @@ func mergeElements(base, diff []Resource) ([]Resource, error) {
 			merged["base"] = Resource{"max": merged["max"]}
 		}
 		for k, v := range e {
+			if k == "constraint" {
+				// Differential constraints add to inherited invariants on the same path.
+				parent, _ := merged[k].([]any)
+				child, _ := v.([]any)
+				v = append(parent[:len(parent):len(parent)], child...)
+			}
 			merged[k] = v
 		}
 		result[i] = merged
