@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"testing"
 
-	"example.com/devfhir/internal/testutil"
+	"github.com/nollidnosnhoj/devfhir/internal/testutil"
 )
 
 func TestHandlerResults(t *testing.T) {

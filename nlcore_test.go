@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"example.com/devfhir/internal/testutil"
+	"github.com/nollidnosnhoj/devfhir/internal/testutil"
 )
 
 // The public package test is opt-in so ordinary tests stay offline.

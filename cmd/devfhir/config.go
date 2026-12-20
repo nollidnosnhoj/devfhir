@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"example.com/devfhir"
+	"github.com/nollidnosnhoj/devfhir"
 	"gopkg.in/yaml.v3"
 )
 

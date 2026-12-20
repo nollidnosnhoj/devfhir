@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"example.com/devfhir/internal/testutil"
+	"github.com/nollidnosnhoj/devfhir/internal/testutil"
 )
 
 const patientProfile = "https://example.org/StructureDefinition/test-patient"

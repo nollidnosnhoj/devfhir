@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"example.com/devfhir/internal/testutil"
+	"github.com/nollidnosnhoj/devfhir/internal/testutil"
 )
 
 const dynamicProfile = `{"resourceType":"StructureDefinition","id":"test","url":"urn:test","type":"Patient","version":"1","differential":{"element":[

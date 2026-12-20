@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"example.com/devfhir"
-	"example.com/devfhir/internal/testutil"
+	"github.com/nollidnosnhoj/devfhir"
+	"github.com/nollidnosnhoj/devfhir/internal/testutil"
 )
 
 func TestSlicesAndExtensions(t *testing.T) {

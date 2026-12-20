@@ -9,8 +9,8 @@ import (
 	"net/url"
 	"strings"
 
-	"example.com/devfhir/internal/validation"
 	"github.com/hashicorp/go-memdb"
+	"github.com/nollidnosnhoj/devfhir/internal/validation"
 )
 
 // Validator implementations must be safe for concurrent calls and treat the resource as read-only.

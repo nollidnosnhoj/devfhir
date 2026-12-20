@@ -1,4 +1,4 @@
-module example.com/devfhir
+module github.com/nollidnosnhoj/devfhir
 
 go 1.27.0
 

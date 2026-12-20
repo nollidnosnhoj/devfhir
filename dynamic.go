@@ -1,8 +1,8 @@
 package devfhir
 
 import (
-	"example.com/devfhir/internal/validation"
 	"github.com/hashicorp/go-memdb"
+	"github.com/nollidnosnhoj/devfhir/internal/validation"
 )
 
 // Store the active registry in the same transaction as the conformance resources.

@@ -3,8 +3,8 @@ package validation_test
 import (
 	"testing"
 
-	"example.com/devfhir"
-	"example.com/devfhir/internal/testutil"
+	"github.com/nollidnosnhoj/devfhir"
+	"github.com/nollidnosnhoj/devfhir/internal/testutil"
 )
 
 func TestSTU3NarrowedChoice(t *testing.T) {

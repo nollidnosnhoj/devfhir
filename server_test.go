@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"example.com/devfhir/internal/testutil"
+	"github.com/nollidnosnhoj/devfhir/internal/testutil"
 )
 
 func TestReleases(t *testing.T) {
