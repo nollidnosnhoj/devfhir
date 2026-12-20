@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
 	"time"
 
@@ -36,7 +37,13 @@ func configure(args []string) (*devfhir.Server, string, error) {
 		return nil, "", fmt.Errorf("unexpected argument %q", flags.Arg(0))
 	}
 	cfg := struct {
-		Server settings `yaml:"server"`
+		Server     settings `yaml:"server"`
+		Validation struct {
+			Enabled     *bool                  `yaml:"enabled"`
+			Mode        devfhir.ValidationMode `yaml:"mode"`
+			Directories []string               `yaml:"directories"`
+			Profiles    map[string][]string    `yaml:"profiles"`
+		} `yaml:"validation"`
 	}{Server: settings{Version: "R4", Host: "127.0.0.1", Port: 8080}}
 	if *path != "" {
 		f, err := os.Open(*path)
@@ -74,6 +81,29 @@ func configure(args []string) (*devfhir.Server, string, error) {
 	s, err := devfhir.NewWithVersion(c.Version)
 	if err != nil {
 		return nil, "", err
+	}
+	v := cfg.Validation
+	if v.Enabled != nil {
+		if !*v.Enabled {
+			v.Mode = devfhir.ValidationOff
+		} else if v.Mode == "" {
+			v.Mode = devfhir.ValidationManual
+		}
+	}
+	switch v.Mode {
+	case "", devfhir.ValidationOff:
+	case devfhir.ValidationManual, devfhir.ValidationWarn, devfhir.ValidationStrict:
+		for i, dir := range v.Directories {
+			if !filepath.IsAbs(dir) {
+				v.Directories[i] = filepath.Join(filepath.Dir(*path), dir)
+			}
+		}
+		if err := s.LoadProfiles(v.Directories, v.Profiles); err != nil {
+			return nil, "", fmt.Errorf("validation: %w", err)
+		}
+		s.ValidationMode = v.Mode
+	default:
+		return nil, "", fmt.Errorf("invalid validation.mode %q", v.Mode)
 	}
 	if c.Queries != "" {
 		data, err := os.ReadFile(c.Queries)

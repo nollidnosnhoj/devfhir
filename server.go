@@ -20,6 +20,9 @@ var validID = regexp.MustCompile(`^[A-Za-z0-9.-]{1,64}$`)
 
 type Resource = map[string]any
 type Server struct {
+	Validator         Validator
+	ValidationMode    ValidationMode
+	Profiles          map[string][]string
 	catalog           *catalog
 	db                *memdb.MemDB
 	ConfiguredQueries map[string]Query
@@ -58,7 +61,7 @@ func NewWithVersion(version string) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Server{catalog: c, db: db, ConfiguredQueries: map[string]Query{}, Queries: map[string]Handler{}, Client: &http.Client{Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
+	return &Server{Profiles: map[string][]string{}, catalog: c, db: db, ConfiguredQueries: map[string]Query{}, Queries: map[string]Handler{}, Client: &http.Client{Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }
 func outcome(code, msg string) Resource {
 	return Resource{"resourceType": "OperationOutcome", "issue": []Resource{{"severity": "error", "code": code, "diagnostics": msg}}}
@@ -90,9 +93,18 @@ func (s *Server) metadata() Resource {
 			params = append(params, Resource{"name": name, "type": spec[0]})
 		}
 		sort.Slice(params, func(i, j int) bool { return params[i]["name"].(string) < params[j]["name"].(string) })
-		resources = append(resources, Resource{"type": k, "interaction": actions, "versioning": "versioned-update", "updateCreate": true, "searchParam": params})
+		resource := Resource{"type": k, "interaction": actions, "versioning": "versioned-update", "updateCreate": true, "searchParam": params}
+		if s.validationEnabled() && s.Version() != "STU3" {
+			resource["operation"] = []Resource{{"name": "validate", "definition": "http://hl7.org/fhir/OperationDefinition/Resource-validate"}}
+		}
+		resources = append(resources, resource)
 	}
-	return Resource{"resourceType": "CapabilityStatement", "status": "active", "date": "2026-01-01", "kind": "instance", "software": Resource{"name": "devfhir"}, "implementation": Resource{"description": "In-memory development server"}, "fhirVersion": versions[s.catalog.version], "format": []string{"json"}, "rest": []Resource{{"mode": "server", "interaction": []Resource{{"code": "batch"}, {"code": "transaction"}}, "resource": resources}}}
+	rest := Resource{"mode": "server", "interaction": []Resource{{"code": "batch"}, {"code": "transaction"}}, "resource": resources}
+	statement := Resource{"resourceType": "CapabilityStatement", "status": "active", "date": "2026-01-01", "kind": "instance", "software": Resource{"name": "devfhir"}, "implementation": Resource{"description": "In-memory development server"}, "fhirVersion": versions[s.catalog.version], "format": []string{"json"}, "rest": []Resource{rest}}
+	if s.validationEnabled() && s.Version() == "STU3" {
+		rest["operation"] = []Resource{{"name": "validate", "definition": Resource{"reference": "http://hl7.org/fhir/OperationDefinition/Resource-validate"}}}
+	}
+	return statement
 }
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 8<<20)
@@ -116,6 +128,10 @@ func (s *Server) interact(w http.ResponseWriter, r *http.Request, shared *memdb.
 	typ := p[0]
 	if s.catalog.resources[typ] == nil {
 		fail(w, 404, "Unknown resource type for "+s.catalog.version)
+		return
+	}
+	if len(p) == 2 && p[1] == "$validate" {
+		s.validateOperation(w, r, typ)
 		return
 	}
 	scheme := "http"
@@ -196,12 +212,17 @@ func (s *Server) interact(w http.ResponseWriter, r *http.Request, shared *memdb.
 		fail(w, 400, "Conditional create is unsupported")
 		return
 	}
-	var body Resource
+	var body, findings Resource
 	if r.Method == "POST" || r.Method == "PUT" {
 		d := json.NewDecoder(r.Body)
 		d.UseNumber()
 		if d.Decode(&body) != nil || d.Decode(new(any)) != io.EOF || body["resourceType"] != typ || r.Method == "PUT" && body["id"] != id {
 			fail(w, 400, "Expected one matching JSON resource with matching id for PUT")
+			return
+		}
+		var ok bool
+		findings, ok = s.validateWrite(w, r, body)
+		if !ok {
 			return
 		}
 	}
@@ -277,6 +298,16 @@ func (s *Server) interact(w http.ResponseWriter, r *http.Request, shared *memdb.
 	if status == 204 || r.Header.Get("Prefer") == "return=minimal" {
 		send(w, status, nil)
 		return
+	}
+	if body != nil && s.validationEnabled() && s.ValidationMode != ValidationManual && r.Header.Get("Prefer") == "return=OperationOutcome" {
+		if findings == nil {
+			findings = validationOutcome(nil)
+		}
+		send(w, status, findings)
+		return
+	}
+	if b, ok := w.(*bundleResponse); ok {
+		b.findings = findings
 	}
 	send(w, status, body)
 }

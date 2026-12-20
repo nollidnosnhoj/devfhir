@@ -12,6 +12,11 @@ import (
 	"github.com/hashicorp/go-memdb"
 )
 
+type bundleResponse struct {
+	*httptest.ResponseRecorder
+	findings Resource
+}
+
 type bundleEntry struct {
 	FullURL  string
 	Resource Resource
@@ -78,7 +83,7 @@ func (s *Server) bundle(w http.ResponseWriter, r *http.Request) {
 		child.Header.Set("If-Match", e.Request.IfMatch)
 		child.Header.Set("If-None-Exist", e.Request.IfNoneExist)
 		child.Body = io.NopCloser(bytes.NewReader(data))
-		result := httptest.NewRecorder()
+		result := &bundleResponse{ResponseRecorder: httptest.NewRecorder()}
 		s.interact(result, child, tx, e.id)
 		if tx != nil && result.Code >= 400 {
 			send(w, result.Code, json.RawMessage(result.Body.Bytes()))
@@ -89,6 +94,9 @@ func (s *Server) bundle(w http.ResponseWriter, r *http.Request) {
 			if val := result.Header().Get(k); val != "" {
 				response[k] = val
 			}
+		}
+		if result.findings != nil {
+			response["outcome"] = result.findings
 		}
 		entry := Resource{"response": response}
 		if result.Code >= 400 {

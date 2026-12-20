@@ -2,3 +2,11 @@ server:
   fhirVersion: R4
   port: 8080
   queries: queries.json
+
+validation:
+  mode: off # off, manual, warn, strict
+  directories:
+    - examples/profiles
+  profiles:
+    Patient:
+      - https://example.org/StructureDefinition/test-patient

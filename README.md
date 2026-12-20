@@ -38,7 +38,7 @@ server:
   queries: queries.json
 ```
 
-Optional `server.host` defaults to 127.0.0.1. `DEVFHIR_HOST` overrides it and `-addr` overrides both host and port. `-queries` overrides the query file path. Relative paths resolve from the working directory. Restarting to change releases clears the in-memory data.
+Optional `server.host` defaults to 127.0.0.1. `DEVFHIR_HOST` overrides it and `-addr` overrides both host and port. `-queries` overrides the query file path. Relative query file paths resolve from the working directory. Restarting to change releases clears the in-memory data.
 
 In Go, use `devfhir.New()` for R4 or `s, err := devfhir.NewWithVersion("R5")` for an explicit release. Each server owns its database and decodes only its selected catalog. Use `s.Version()` or `db.Version()` to read the release name. Remove the old release argument from query handlers.
 
@@ -66,6 +66,64 @@ To run all three releases together, use `docker compose up --build`. The include
 - POST a batch or transaction Bundle to `/`. Supported entries are POST Type and GET, PUT or DELETE Type/id with relative URLs. Transactions run in input order and roll back on entry failure. References to entry fullUrl values are rewritten, including forward references. Batch entries commit individually after structural checks.
 - GET Type or form-encoded POST Type/_search. Repeated filters use AND and comma-separated alternatives use OR. Examples include `identifier=urn:mrn|123`, `birthdate=ge2000`, `name:contains=lee`, `subject=Patient/p1`, `_id=p1`, and `_lastUpdated=ge2025-01-01`. URL-encode reserved characters.
 - Single-field lexical sorting with `_sort=-birthdate`, `_count` (default 100), `_offset`, next links, `_summary=count`, and one-hop `_include=Observation:subject` or `_revinclude=Observation:subject`. Included resources do not increase the match total.
+
+## Local profile validation
+
+Set `validation.mode` in `config.example.yaml` to `strict` and start the server with `go run ./cmd/devfhir -config config.example.yaml`. The [sample profile](examples/profiles/patient.json) requires an active Patient with at least one name and a family name on every name.
+
+```yaml
+validation:
+  mode: strict
+  directories:
+    - examples/profiles
+  profiles:
+    Patient:
+      - https://example.org/StructureDefinition/test-patient
+```
+
+Try a resource that lacks a family name. The first request checks it without storing it. The second attempts a write.
+
+```sh
+base=http://127.0.0.1:8080
+patient='{"resourceType":"Patient","active":true,"name":[{"given":["Alex"]}]}'
+curl -i "$base/Patient/\$validate" -H 'Content-Type: application/fhir+json' -d "$patient"
+curl -i "$base/Patient" -H 'Content-Type: application/fhir+json' -d "$patient"
+```
+
+| Mode | Behavior |
+| --- | --- |
+| `off` (default) | Skip loading profiles and disable the operation. |
+| `manual` | Enable `POST /Type/$validate` only. |
+| `warn` | Also check POST and PUT writes. Save resources even with findings. |
+| `strict` | Reject writes with error or fatal issues using HTTP 422 and an OperationOutcome. Warnings allow writes. |
+
+The optional `enabled: false` disables validation regardless of mode. With `enabled: true` and no mode, validation defaults to manual.
+
+- Send one JSON resource directly to `POST /Type/$validate`. Completed checks return HTTP 200 with an OperationOutcome, including for invalid resources. Malformed requests return 400. A validator execution failure returns 500 and blocks writes in either write mode.
+- The server combines configured defaults for the type, repeated `?profile=` parameters on the operation, and the resource's `meta.profile` array. Every selected profile applies. Use a canonical URL or `url|version`. Unknown or mismatched profiles produce errors. With no selected profile the native validator reports a warning and allows writes.
+- Successful writes with findings include an `X-Validation-Issues` count. Send `Prefer: return=OperationOutcome` for details in warn or strict mode. Bundle entries report findings in `response.outcome`. A rejected transaction rolls back all entries. Batch entries succeed or fail independently.
+- Directories resolve relative to the YAML file. Each must contain local JSON StructureDefinition files, one per file. The loader scans once at startup without descending into subdirectories. Provide one version per canonical URL. When specified, `fhirVersion` must match the selected release exactly. No packages or profiles are downloaded. Mount the config and profile directories when using Docker.
+
+### Scope of the native validator
+
+The validator reads `snapshot.element` when supplied, otherwise it checks only rules explicitly in `differential.element`. It checks min/max cardinality, JSON primitive types, object shape for complex types, simple typed choices, and exact `fixed[x]` values. Use `base.max` to specify array representation when a repeating element is constrained to one. Nested minimums apply separately to each existing parent. Validation runs on submitted resources before the server assigns IDs and revision metadata.
+
+These checks do not establish full FHIR conformance. There is no automatic base schema, inheritance, snapshot generation, lexical validation of dates or URIs, primitive extension handling, terminology, pattern matching or FHIRPath evaluation. Sliced profiles and rules beneath choice paths are rejected at startup. Other unsupported constraints are ignored. Use simple profiles with explicit rules for testing.
+
+### Go integration
+
+```go
+s := devfhir.New()
+err := s.LoadProfiles([]string{"examples/profiles"}, map[string][]string{
+    "Patient": {"https://example.org/StructureDefinition/test-patient"},
+})
+if err != nil {
+    log.Fatal(err)
+}
+s.ValidationMode = devfhir.ValidationStrict
+```
+
+For custom checks, assign an implementation of `devfhir.Validator` to `s.Validator`, set `s.ValidationMode`, and optionally set `s.Profiles` before serving. Implement `Validate(context.Context, devfhir.Resource, []string) ([]devfhir.Issue, error)`. Treat inputs as read-only and support concurrent calls. Return issues for validation findings and reserve errors for failures to run the checks.
 
 ## Named queries
 
@@ -124,7 +182,7 @@ Handlers own all filtering. Return the full set of matches with the requested re
 
 ## Scope and verification
 
-This is a partial implementation. It checks resource type and update IDs but does not validate profiles, required elements, terminology or references. It does not convert between releases. XML, PATCH, conditional create/update/delete, chained and composite search, custom operations, subscriptions and full FHIRPath are outside this implementation. Dates use lexical comparisons and prefix matching without timezone normalization. Numeric comparisons omit implicit precision ranges and unit conversion. Search definitions can have partial path coverage. Unknown filters return 400. Request bodies are limited to 8 MiB.
+This is a partial implementation. It always checks resource type and update IDs. Local profile checks are optional. Terminology and reference resolution are unsupported. It does not convert between releases. XML, PATCH, conditional create/update/delete, chained and composite search, custom operations, subscriptions and full FHIRPath are outside this implementation. Dates use lexical comparisons and prefix matching without timezone normalization. Numeric comparisons omit implicit precision ranges and unit conversion. Search definitions can have partial path coverage. Unknown filters return 400. Request bodies are limited to 8 MiB.
 
 The embedded catalogs derive resource types and simple search paths from HL7 FHIR release bundles for [STU3](https://hl7.org/fhir/STU3/search.html), [R4](https://hl7.org/fhir/R4/search.html) and [R5](https://hl7.org/fhir/R5/search.html). Run `go generate ./...` to refresh the three JSON files in `catalogs/` from HL7. Normal builds use the checked-in files.
 

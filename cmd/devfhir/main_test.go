@@ -43,3 +43,38 @@ func TestConfigure(t *testing.T) {
 		}
 	}
 }
+
+func TestConfigureValidation(t *testing.T) {
+	t.Setenv("FHIR_VERSION", "R4")
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "profiles"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile("../../examples/profiles/patient.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "profiles", "p.json"), data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "server.yaml")
+	for _, mode := range []string{"off", "manual", "warn", "strict", "typo"} {
+		cfg := "validation:\n  mode: " + mode + "\n  directories: [profiles]\n  profiles:\n    Patient: [https://example.org/StructureDefinition/test-patient]\n"
+		if err := os.WriteFile(path, []byte(cfg), 0600); err != nil {
+			t.Fatal(err)
+		}
+		s, _, err := configure([]string{"-config", path})
+		if mode == "typo" {
+			if err == nil {
+				t.Fatal("accepted unknown mode")
+			}
+			continue
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		if (s.Validator == nil) != (mode == "off") || mode != "off" && string(s.ValidationMode) != mode {
+			t.Fatal(mode)
+		}
+	}
+}
