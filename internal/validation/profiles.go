@@ -176,6 +176,7 @@ func (reg *registry) parseRule(root string, fields Resource) (element, elementRu
 	}
 
 	rule.binding = e.Binding
+	rule.binding.extension = len(rule.types) == 1 && rule.types[0] == "Extension"
 	if err := reg.bind(&rule.binding); err != nil {
 		return e, rule, err
 	}

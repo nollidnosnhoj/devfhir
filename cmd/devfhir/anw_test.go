@@ -35,6 +35,13 @@ func TestANW(t *testing.T) {
 		}
 		return result
 	}
+	t.Run("name assembly order", func(t *testing.T) {
+		ext := obj{"url": "http://hl7.org/fhir/StructureDefinition/humanname-assembly-order", "valueCode": "NL4"}
+		practitioner := obj{"resourceType": "Practitioner", "meta": obj{"profile": []string{"http://fhir.nl/fhir/StructureDefinition/nl-core-practitioner"}}, "name": []obj{{"family": "Example", "extension": []obj{ext}}}}
+		request(t, "POST", "/Practitioner", practitioner, 201)
+		ext["valueCode"] = "invalid"
+		request(t, "POST", "/Practitioner", practitioner, 422)
+	})
 	meta := request(t, "GET", "/metadata", nil, 200)
 	profiles := meta["profile"].([]any)
 	if len(profiles) != 12 || meta["fhirVersion"] != "3.0.2" {

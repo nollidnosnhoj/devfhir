@@ -1,6 +1,8 @@
 # See CONFIGURATION.md for all settings and defaults.
 server:
   fhirVersion: R4
+  idFormat: hex
+  basePath: /
   port: 8080
 
 queries:

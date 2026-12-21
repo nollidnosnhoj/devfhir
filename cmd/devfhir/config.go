@@ -13,14 +13,20 @@ import (
 )
 
 type settings struct {
-	Version string `yaml:"fhirVersion"`
-	Host    string `yaml:"host"`
-	Port    int    `yaml:"port"`
+	IDFormat            string                                `yaml:"idFormat"`
+	BasePath            string                                `yaml:"basePath"`
+	ReferenceExtensions map[string]devfhir.ReferenceExtension `yaml:"referenceExtensions"`
+	IncludeAliases      map[string]map[string][]string        `yaml:"includeAliases"`
+	Version             string                                `yaml:"fhirVersion"`
+	Host                string                                `yaml:"host"`
+	Port                int                                   `yaml:"port"`
 }
 
 func configure(args []string) (*devfhir.Server, string, error) {
 	flags := flag.NewFlagSet("devfhir", flag.ContinueOnError)
 	path := flags.String("config", "", "server YAML configuration file")
+	idFormat := flags.String("id-format", "", "server-assigned IDs (hex or uuid, default hex)")
+	base := flags.String("base-path", "", "FHIR base path (default /)")
 	addr := flags.String("addr", "", "listen address (default 127.0.0.1:8080)")
 	version := flags.String("fhir-version", "", "FHIR release (STU3, R4 or R5, default R4)")
 	if err := flags.Parse(args); err != nil {
@@ -40,7 +46,7 @@ func configure(args []string) (*devfhir.Server, string, error) {
 			Directories               []string               `yaml:"directories"`
 			Profiles                  map[string][]string    `yaml:"profiles"`
 		} `yaml:"validation"`
-	}{Server: settings{Version: "R4", Host: "127.0.0.1", Port: 8080}}
+	}{Server: settings{IDFormat: "hex", Version: "R4", Host: "127.0.0.1", Port: 8080}}
 	if *path != "" {
 		f, err := os.Open(*path)
 		if err != nil {
@@ -60,7 +66,19 @@ func configure(args []string) (*devfhir.Server, string, error) {
 	if host, ok := os.LookupEnv("DEVFHIR_HOST"); ok {
 		c.Host = host
 	}
+	if v, ok := os.LookupEnv("DEVFHIR_BASE_PATH"); ok {
+		c.BasePath = v
+	}
+	if v, ok := os.LookupEnv("DEVFHIR_ID_FORMAT"); ok {
+		c.IDFormat = v
+	}
 	flags.Visit(func(f *flag.Flag) {
+		if f.Name == "id-format" {
+			c.IDFormat = *idFormat
+		}
+		if f.Name == "base-path" {
+			c.BasePath = *base
+		}
 		if f.Name == "fhir-version" {
 			c.Version = *version
 		}
@@ -73,6 +91,15 @@ func configure(args []string) (*devfhir.Server, string, error) {
 	}
 	s, err := devfhir.NewWithVersion(c.Version)
 	if err != nil {
+		return nil, "", err
+	}
+	if err := s.SetIDFormat(c.IDFormat); err != nil {
+		return nil, "", err
+	}
+	if err := s.SetBasePath(c.BasePath); err != nil {
+		return nil, "", err
+	}
+	if err := s.ConfigureIncludes(c.ReferenceExtensions, c.IncludeAliases); err != nil {
 		return nil, "", err
 	}
 	v := cfg.Validation

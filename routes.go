@@ -1,8 +1,10 @@
 package devfhir
 
 import (
+	"fmt"
 	"net/http"
 	"path"
+	"regexp"
 	"strings"
 )
 
@@ -14,7 +16,7 @@ func (s *Server) routes() *http.ServeMux {
 	})
 
 	search := func(w http.ResponseWriter, r *http.Request) {
-		s.search(w, r, r.PathValue("type"), resourceBase(r))
+		s.search(w, r, r.PathValue("type"), s.resourceBase(r))
 	}
 	mux.HandleFunc("GET /{type}", search)
 	mux.HandleFunc("GET /{type}/_search", search)
@@ -23,18 +25,18 @@ func (s *Server) routes() *http.ServeMux {
 	mux.HandleFunc("POST /{type}/$validate", s.validateRoute)
 
 	mux.HandleFunc("GET /{type}/_history", func(w http.ResponseWriter, r *http.Request) {
-		s.history(w, r.PathValue("type"), resourceBase(r), nil)
+		s.history(w, r.PathValue("type"), s.resourceBase(r), nil)
 	})
 	mux.HandleFunc("GET /{type}/{id}/_history", func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
-		s.history(w, r.PathValue("type"), resourceBase(r), &id)
+		s.history(w, r.PathValue("type"), s.resourceBase(r), &id)
 	})
 	read := func(w http.ResponseWriter, r *http.Request) {
 		key := r.PathValue("type") + "/" + r.PathValue("id")
 		s.read(w, r, bundleState(r).tx, key, r.PathValue("version"))
 	}
 	write := func(w http.ResponseWriter, r *http.Request) {
-		s.write(w, r, bundleState(r).tx, r.PathValue("type"), r.PathValue("id"), resourceBase(r))
+		s.write(w, r, bundleState(r).tx, r.PathValue("type"), r.PathValue("id"), s.resourceBase(r))
 	}
 	mux.HandleFunc("GET /{type}/{id}/_history/{version}", s.instance(read))
 	mux.HandleFunc("GET /{type}/{id}", s.instance(read))
@@ -47,7 +49,40 @@ func (s *Server) routes() *http.ServeMux {
 	return mux
 }
 
+var baseSegment = regexp.MustCompile(`^[a-zA-Z0-9._~-]+$`)
+
+// SetBasePath mounts all interactions under prefix. Call before serving requests.
+func (s *Server) SetBasePath(prefix string) error {
+	if prefix == "/" || prefix == "" {
+		s.basePath = ""
+		return nil
+	}
+	trimmed := strings.TrimSuffix(prefix, "/")
+	if !strings.HasPrefix(trimmed, "/") || path.Clean(trimmed) != trimmed {
+		return fmt.Errorf("invalid server.basePath %q", prefix)
+	}
+	for _, part := range strings.Split(trimmed[1:], "/") {
+		if !baseSegment.MatchString(part) {
+			return fmt.Errorf("invalid server.basePath %q", prefix)
+		}
+	}
+	s.basePath = trimmed
+	return nil
+}
+
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if s.basePath != "" {
+		suffix, ok := strings.CutPrefix(r.URL.Path, s.basePath)
+		if !ok || (suffix != "" && suffix[0] != '/') {
+			fail(w, 404, "Outside configured base path")
+			return
+		}
+		r = r.Clone(r.Context())
+		if suffix == "" {
+			suffix = "/"
+		}
+		r.URL.Path, r.URL.RawPath = suffix, ""
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, 8<<20)
 	if r.URL.Path == "/" && r.Method == "POST" {
 		s.mux.ServeHTTP(w, r)
@@ -80,21 +115,21 @@ func unsupportedInteraction(w http.ResponseWriter, r *http.Request) {
 	fail(w, 405, "Unsupported interaction")
 }
 
-func resourceBase(r *http.Request) string {
+func (s *Server) resourceBase(r *http.Request) string {
 	scheme := "http"
 	if r.TLS != nil {
 		scheme = "https"
 	}
-	return scheme + "://" + r.Host + "/" + r.PathValue("type")
+	return scheme + "://" + r.Host + s.basePath + "/" + r.PathValue("type")
 }
 
 func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	state := bundleState(r)
 	id := state.assigned
 	if id == "" {
-		id = newID()
+		id = s.newID()
 	}
-	s.write(w, r, state.tx, r.PathValue("type"), id, resourceBase(r))
+	s.write(w, r, state.tx, r.PathValue("type"), id, s.resourceBase(r))
 }
 
 func (s *Server) validateRoute(w http.ResponseWriter, r *http.Request) {

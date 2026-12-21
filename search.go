@@ -58,15 +58,20 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, typ, base string
 	var includes []include
 	for k, vals := range q {
 		switch k {
-		case "_include", "_revinclude":
+		case "_include", "_include:iterate", "_revinclude":
 			for _, value := range vals {
-				src, field, _ := strings.Cut(value, ":")
-				spec := s.catalog.parameter(src, field)
-				if s.catalog.resources[src] == nil || spec == nil || spec[0] != "reference" || k == "_include" && src != typ {
+				if rules := s.includeAliases[typ][value]; k == "_include" && len(rules) > 0 {
+					includes = append(includes, rules...)
+					continue
+				}
+				rule, ok := s.catalog.includeRule(value)
+				if !ok || k == "_include" && rule.source != typ {
 					fail(w, 400, "Invalid inclusion "+value)
 					return
 				}
-				includes = append(includes, include{src, spec, k == "_revinclude"})
+				rule.reverse = k == "_revinclude"
+				rule.iterate = k == "_include:iterate"
+				includes = append(includes, rule)
 			}
 			continue
 		case "_count", "_offset", "_sort", "_summary", "_format", "_pretty", "_total":
@@ -218,6 +223,15 @@ func (c *catalog) matchesAll(typ string, b Resource, q url.Values) bool {
 func fields(b Resource, spec []string) []any {
 	var out []any
 	for _, path := range spec[1:] {
+		if parent, url, ok := strings.Cut(path, "|"); ok {
+			for _, item := range walk(nil, b, strings.Split(parent, ".")) {
+				ext, _ := item.(Resource)
+				if ext["url"] == url && ext["valueReference"] != nil {
+					out = append(out, ext["valueReference"])
+				}
+			}
+			continue
+		}
 		out = walk(out, b, strings.Split(path, "."))
 	}
 	return out

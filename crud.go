@@ -7,12 +7,30 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/hashicorp/go-memdb"
 )
 
-func newID() string {
+// SetIDFormat selects the format for server-assigned resource IDs before serving.
+func (s *Server) SetIDFormat(format string) error {
+	switch strings.ToLower(format) {
+	case "hex":
+		s.uuidIDs = false
+	case "uuid":
+		s.uuidIDs = true
+	default:
+		return fmt.Errorf("invalid server.idFormat %q (expected hex or uuid)", format)
+	}
+	return nil
+}
+
+func (s *Server) newID() string {
+	if s.uuidIDs {
+		return uuid.NewString()
+	}
 	var b [16]byte
 	rand.Read(b[:])
 	return fmt.Sprintf("%x", b)

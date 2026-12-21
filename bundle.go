@@ -57,7 +57,7 @@ func (s *Server) bundle(w http.ResponseWriter, r *http.Request) {
 		switch req.Method {
 		case "POST":
 			valid = valid && len(parts) == 1
-			e.id = newID()
+			e.id = s.newID()
 		case "PUT", "GET", "DELETE":
 			valid = valid && len(parts) == 2 && validID.MatchString(parts[1])
 		default:
@@ -91,7 +91,7 @@ func (s *Server) bundle(w http.ResponseWriter, r *http.Request) {
 		state := bundleContext{tx: tx, assigned: e.id}
 		child := r.Clone(context.WithValue(r.Context(), bundleContextKey{}, state))
 		child.Method = e.Request.Method
-		child.URL.Path = "/" + e.Request.URL
+		child.URL.Path = s.basePath + "/" + e.Request.URL
 		child.URL.RawQuery = ""
 		child.Header = make(http.Header)
 		child.Header.Set("If-Match", e.Request.IfMatch)

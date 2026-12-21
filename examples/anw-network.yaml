@@ -1,0 +1,16 @@
+server:
+  fhirVersion: STU3
+  idFormat: uuid
+  basePath: /fhir
+  referenceExtensions:
+    Patient:practitioner-role:
+      path: generalPractitioner
+      url: http://nictiz.nl/fhir/StructureDefinition/practitionerrole-reference
+  includeAliases:
+    Patient:
+      PractitionerRole:organization:
+        - Patient:general-practitioner
+        - Patient:practitioner-role
+        - PractitionerRole:organization
+validation:
+  mode: off

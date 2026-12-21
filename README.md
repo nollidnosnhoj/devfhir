@@ -8,7 +8,9 @@ go run ./cmd/devfhir -config config.example.yaml
 
 The default listener is 127.0.0.1:8080. Use `-addr` to change it. There is no authentication or TLS. Keep this server local and use synthetic data only. Go MemDB stores all documents and revisions in memory until the process exits. Searches scan the selected resource type.
 
-Each instance serves one release, defaulting to **R4**. Use `GET /metadata` to check its FHIR version. When upgrading, remove the old `/stu3`, `/r4` or `/r5` suffix from your client base URL. Version-prefixed routes now return 404. Send batch and transaction bundles to `POST /`.
+Server-assigned IDs default to 32 lowercase hexadecimal characters. Set `server.idFormat: uuid`, `DEVFHIR_ID_FORMAT=uuid` or `-id-format uuid` for hyphenated UUIDv4 IDs. PUT preserves the supplied ID.
+
+Each instance serves one release, defaulting to **R4**. Use `GET /metadata` to check its FHIR version. When upgrading, remove the old `/stu3`, `/r4` or `/r5` suffix from your client base URL. By default, version-prefixed routes return 404. Set `server.basePath`, `DEVFHIR_BASE_PATH` or `-base-path` to mount all interactions under a path such as `/fhir`. Send batch and transaction bundles to the configured base URL (default `POST /`).
 
 ```sh
 base=http://127.0.0.1:8080
@@ -78,7 +80,7 @@ To run all three releases together, use `docker compose up --build`. The include
 - POST Type, GET/PUT/DELETE Type/id, GET Type/id/_history/version, and GET Type[/id]/_history. PUT requires the body ID to match. POST assigns an ID. Writes maintain meta.versionId and meta.lastUpdated. Use If-Match for optimistic locking.
 - POST a batch or transaction Bundle to `/`. Supported entries are POST Type and GET, PUT or DELETE Type/id with relative URLs. Transactions run in input order and roll back on entry failure. References to entry fullUrl values are rewritten, including forward references. Batch entries commit individually after structural checks.
 - GET Type or form-encoded POST Type/_search. Repeated filters use AND and comma-separated alternatives use OR. Examples include `identifier=urn:mrn|123`, `birthdate=ge2000`, `name:contains=lee`, `subject=Patient/p1`, `_id=p1`, and `_lastUpdated=ge2025-01-01`. URL-encode reserved characters.
-- Single-field lexical sorting with `_sort=-birthdate`, `_count` (default 100), `_offset`, next links, `_summary=count`, and one-hop `_include=Observation:subject` or `_revinclude=Observation:subject`. Included resources do not increase the match total.
+- Single-field lexical sorting with `_sort=-birthdate`, `_count` (default 100), `_offset`, next links, `_summary=count`, and one-hop `_include=Observation:subject` or `_revinclude=Observation:subject`. Use `_include:iterate=Organization:partof` to follow references recursively. Each resource appears once, and included resources do not increase the match total. See [reference extensions and include aliases](CONFIGURATION.md#reference-extensions-and-include-aliases).
 
 ## Profile validation
 
@@ -151,6 +153,16 @@ docker run --rm -p 127.0.0.1:8080:8080 \
   -v "$PWD/examples/us-core.yaml:/config.yaml:ro" \
   -v devfhir-cache:/cache devfhir -config /config.yaml
 ```
+
+### ANW network scenarios
+
+Run `go run ./cmd/devfhir -config examples/anw-network.yaml` for an in-memory STU3 endpoint at `http://127.0.0.1:8080/fhir`. Check `GET /fhir/metadata` and POST transaction bundles to `/fhir`. The [network configuration](examples/anw-network.yaml) generates UUIDv4 resource IDs, leaves validation off and requires no profile packages.
+
+The scenario query `GET /fhir/Patient?_id=p&_include=PractitionerRole:organization` includes the patient's general practitioners, the roles referenced by the Dutch practitioner-role extension and their organizations. This expansion applies only when configured. The Nuts proxy handles authorization and removes `_query=ANW-zorg` from list requests.
+
+For Aspire, enable [OpenTelemetry tracing](CONFIGURATION.md#opentelemetry-tracing) with the scenario's OTLP environment variables. The executable exports HTTP server spans directly.
+
+Strict profile checks accept the Dutch name assembly extension with `valueCode: NL4`. The network fixtures still need vital-sign categories and quantity units, the ZIB height coding and allergy manifestations from the bound ValueSet before a strict seed can complete.
 
 ### Dutch ANW Bronhouder v1.1.0
 
@@ -233,7 +245,7 @@ For embedding in Go, use `s.ConfigureValidation(directories, profiles, packages,
 - **Inheritance.** A supplied snapshot takes precedence. Otherwise devfhir follows `baseDefinition` and overlays differential elements by ID, falling back to path and slice name. It rejects circular dependencies and missing custom bases. For standalone local profiles, a missing standard base for the same type leaves only the declared rules. Include the matching FHIR core package for base rules.
 - **Elements.** Checks include min/max cardinality per parent, primitive JSON types, object shape, simple typed choices, exact fixed values and subset patterns. Use `base.max` when a repeating field is constrained to one. Checks run before ID and revision metadata assignment.
 - **Slices and extensions.** Use value or pattern discriminators on simple paths or `$this`, including required bindings to locally expanded ValueSets or a configured terminology service. Type and profile discriminators support `$this`. The validator resolves a single referenced complex datatype profile per element or slice. It checks primitive extensions through JSON underscore fields such as `_gender` and parallel arrays such as `_given` when the profile declares the primitive type. Slice counts, ordering, open, open-at-end and closed groups are checked. Extension slices can use the canonical URL of a referenced Extension profile. The validator applies its child constraints, including nested extension slices. Supply explicit element IDs for complex slice hierarchies.
-- **Local terminology.** Required bindings reject nonmembers. Extensible bindings report warnings. Primitive codes, Coding and CodeableConcept are supported. Local expansion uses nested `expansion.contains`, explicit include/exclude concepts, complete CodeSystems and simple ValueSet imports. Without a terminology server, missing or partial terminology, filters and unsupported intersections produce an `incomplete` warning, which permits writes even in strict mode.
+- **Local terminology.** Required bindings reject nonmembers. Extensible bindings report warnings. Primitive codes, Coding and CodeableConcept are supported, including bindings on Extension slices using `valueCode`, `valueCoding` or `valueCodeableConcept`. Local expansion uses nested `expansion.contains`, explicit include/exclude concepts, complete CodeSystems and simple ValueSet imports. Without a terminology server, missing or partial terminology, filters and unsupported intersections produce an `incomplete` warning, which permits writes even in strict mode.
 
 This is a development validator with partial FHIR coverage. It does not implement full snapshot generation, reslicing, arbitrary discriminator expressions, profiles on multiple alternative datatypes or lexical date and URI checks. Unsupported discriminator types and rules below choice paths fail profile compilation. Other unsupported constraints may be ignored.
 

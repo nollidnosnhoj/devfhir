@@ -16,7 +16,10 @@ var validID = regexp.MustCompile(`^[A-Za-z0-9.-]{1,64}$`)
 type Resource = map[string]any
 
 type Server struct {
+	uuidIDs           bool
 	mux               *http.ServeMux
+	basePath          string
+	includeAliases    map[string]map[string][]include
 	supportedProfiles []string
 	Validator         Validator
 	dynamic           bool

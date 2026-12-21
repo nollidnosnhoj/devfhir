@@ -35,10 +35,46 @@ Command-line flags take precedence over environment variables, then YAML, then d
 | YAML key | Default | Environment | Flag | Values |
 | --- | --- | --- | --- | --- |
 | `server.fhirVersion` | `R4` | `FHIR_VERSION` | `-fhir-version` | `STU3`, `R4` or `R5`, case-insensitive |
+| `server.idFormat` | `hex` | `DEVFHIR_ID_FORMAT` | `-id-format` | `hex` or `uuid`, case-insensitive |
+| `server.basePath` | `/` | `DEVFHIR_BASE_PATH` | `-base-path` | Absolute URL path such as `/fhir` |
 | `server.host` | `127.0.0.1` | `DEVFHIR_HOST` | `-addr` | Listener hostname or IP |
 | `server.port` | `8080` | None | `-addr` | Integer from 1 to 65535 |
 
 `-addr` replaces both host and port. For example, `-addr 127.0.0.1:8090` changes the local listener. Check the active release at `GET /metadata`. The [Docker image](README.md#docker) sets `DEVFHIR_HOST=0.0.0.0` inside the container. Publish ports only on loopback. The server has no authentication or TLS. Use synthetic data only.
+
+`hex` generates 32 lowercase hexadecimal characters. `uuid` generates lowercase, hyphenated UUIDv4 IDs. The setting applies to standalone POST creates and POST entries in batches and transactions. Transaction references use the assigned IDs. PUT keeps the client-supplied ID.
+
+A base path replaces the root mount. With `/fhir`, use `GET /fhir/metadata` and POST bundles to `/fhir` or `/fhir/`. Keep bundle request URLs relative, such as `Patient` or `Patient/p`. Path segments allow ASCII letters, digits and `._~-`, excluding `.` and `..` segments.
+
+## OpenTelemetry tracing
+
+The executable exports traces only when `OTEL_TRACES_EXPORTER=otlp`. Set `OTEL_TRACES_EXPORTER=none` or `OTEL_SDK_DISABLED=true` to disable tracing. For a local OTLP/HTTP collector, run
+
+```sh
+OTEL_TRACES_EXPORTER=otlp \
+OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 \
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf \
+OTEL_SERVICE_NAME=bronhouder-fhir \
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment=e2e,flow=self-flow \
+go run ./cmd/devfhir -config examples/anw-network.yaml
+```
+
+The exporter uses HTTP/protobuf and appends `/v1/traces` to the collector base URL. Use `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` for a full trace URL. The default service name is `devfhir`. Only traces are exported. The server continues incoming W3C trace context and records the HTTP method and status. It omits request paths, query strings, resource bodies and authorization headers. Keep resource attributes free of sensitive data. SIGINT and SIGTERM trigger a bounded shutdown and trace flush.
+
+## Reference extensions and include aliases
+
+Both settings default to empty. See [the ANW network configuration](examples/anw-network.yaml) for a working example.
+
+- `server.referenceExtensions` maps `ResourceType:parameter-name` to a dotted parent element `path` and an exact extension `url`. The server reads matching extensions' `valueReference` fields, including on repeated parents. The new parameter supports reference filters and includes and appears in metadata. Existing parameters cannot be replaced.
+- `server.includeAliases` maps a search resource type and an exact `_include` value to a list of reference parameters. Rules on the search type apply to page matches. Rules on other types apply iteratively to included resources. Alias values use registered parameter names and do not expand other aliases.
+
+For example, the configured ANW alias on Patient expands `_include=PractitionerRole:organization` to the following explicit query.
+
+```text
+/fhir/Patient?_id=p&_include=Patient:general-practitioner&_include=Patient:practitioner-role&_include:iterate=PractitionerRole:organization
+```
+
+Iterative rules follow local references from matching and included resources until no new resources are found. Cycles and shared targets produce a single entry per resource. Ordinary `_include` and `_revinclude` remain one hop.
 
 ## Named queries
 

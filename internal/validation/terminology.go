@@ -3,7 +3,6 @@ package validation
 import (
 	"encoding/json"
 	"fmt"
-
 	"strings"
 )
 
@@ -33,6 +32,7 @@ type codeSet struct {
 	incomplete bool
 }
 type binding struct {
+	extension                       bool
 	Strength, ValueSet, ValueSetURI string
 	ValueSetReference               struct{ Reference string }
 	set                             *codeSet
@@ -182,6 +182,37 @@ func (s *codeSet) contains(value any) bool {
 type terminologyKey struct{ url, value string }
 
 func (b binding) contains(run *validationRun, value any) bool {
+	// STU3 snapshots can bind an Extension slice directly. Check its coded
+	// value, including when a discriminator or remote service uses the binding.
+	if b.extension {
+		ext, _ := value.(Resource)
+		var coded any
+		for key, v := range ext {
+			if !strings.HasPrefix(key, "value") {
+				continue
+			}
+			if coded != nil {
+				return false
+			}
+			switch key {
+			case "valueCode":
+				if _, ok := v.(string); !ok {
+					return false
+				}
+			case "valueCoding", "valueCodeableConcept":
+				if _, ok := v.(Resource); !ok {
+					return false
+				}
+			default:
+				return false
+			}
+			coded = v
+		}
+		if coded == nil {
+			return false
+		}
+		value = coded
+	}
 	if !b.set.incomplete {
 		return b.set.contains(value)
 	}

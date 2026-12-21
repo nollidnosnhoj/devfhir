@@ -29,3 +29,35 @@ func TestSTU3NarrowedChoice(t *testing.T) {
 		testutil.Call(t, s, "POST", "/Observation", prefix+value+"}", 422)
 	}
 }
+
+func TestExtensionBinding(t *testing.T) {
+	dir := testutil.WriteDefinitions(t,
+		`{"resourceType":"ValueSet","url":"urn:order","compose":{"include":[{"system":"urn:system","concept":[{"code":"NL4"}]}]}}`,
+		`{"resourceType":"StructureDefinition","url":"urn:practitioner","type":"Practitioner","snapshot":{"element":[
+ {"path":"Practitioner.name.extension","type":[{"code":"Extension"}],"binding":{"strength":"required","valueSetReference":{"reference":"urn:order"}}}
+ ]}}`)
+	for _, v := range []string{"STU3", "R4", "R5"} {
+		t.Run(v, func(t *testing.T) {
+			s, err := devfhir.NewWithVersion(v)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := s.LoadProfiles([]string{dir}, map[string][]string{"Practitioner": {"urn:practitioner"}}); err != nil {
+				t.Fatal(err)
+			}
+			s.ValidationMode = devfhir.ValidationStrict
+			for value, status := range map[string]int{
+				`"valueCode":"NL4"`: 201,
+				`"valueCoding":{"system":"urn:system","code":"NL4"}`:                       201,
+				`"valueCodeableConcept":{"coding":[{"system":"urn:system","code":"NL4"}]}`: 201,
+				`"valueCoding":"NL4"`:                     422,
+				`"valueCode":"NL4","valueString":"other"`: 422,
+				`"valueCode":"BAD"`:                       422,
+				`"valueString":"NL4"`:                     422,
+				`"valueCode":"NL4","valueCoding":{"system":"urn:system","code":"NL4"}`: 422,
+			} {
+				testutil.Call(t, s, "POST", "/Practitioner", `{"resourceType":"Practitioner","name":[{"extension":[{"url":"urn:assembly",`+value+`}]}]}`, status)
+			}
+		})
+	}
+}
