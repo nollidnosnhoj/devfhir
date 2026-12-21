@@ -10,6 +10,10 @@ Choose Docker or Go and run the commands from the repository root. Both start an
 
 ### Docker
 
+GitHub Actions publishes `ghcr.io/nollidnosnhoj/devfhir:latest` on pushes to `main`. Pushing a tag such as `v0.1.0` publishes `ghcr.io/nollidnosnhoj/devfhir:v0.1.0` and leaves `latest` unchanged.
+
+To build and run locally, use the following commands.
+
 ```sh
 docker build -t devfhir .
 docker run --rm -p 127.0.0.1:8080:8080 devfhir
