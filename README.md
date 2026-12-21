@@ -6,24 +6,35 @@ devfhir is an in-memory JSON FHIR server for local development and integration t
 
 ## Quick start
 
-Choose Docker or Go and run the commands from the repository root. Both start an R4 server at `http://127.0.0.1:8080`.
+Choose one of the following options to start an R4 server at `http://127.0.0.1:8080`.
 
 ### Docker
 
-GitHub Actions publishes `ghcr.io/nollidnosnhoj/devfhir:latest` on pushes to `main`. Pushing a tag such as `v0.1.0` publishes `ghcr.io/nollidnosnhoj/devfhir:v0.1.0` and leaves `latest` unchanged.
-
-To build and run locally, use the following commands.
+Run the published image directly from GitHub Container Registry.
 
 ```sh
-docker build -t devfhir .
-docker run --rm -p 127.0.0.1:8080:8080 devfhir
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/nollidnosnhoj/devfhir:latest
 ```
 
-To run three independent servers, use `docker compose up --build` instead. [Compose](compose.yaml) serves STU3 on port 8081, R4 on 8082 and R5 on 8083.
+GitHub Actions updates `latest` on pushes to `main` unless only `README.md` changed. To pin a release, replace `latest` with a published Git tag such as `v0.1.0`. Pushing a version tag leaves `latest` unchanged.
+
+### Docker Compose
+
+Save this as `compose.yaml` in an empty directory, then run `docker compose up` from that directory.
+
+```yaml
+services:
+  devfhir:
+    image: ghcr.io/nollidnosnhoj/devfhir:latest
+    ports:
+      - "127.0.0.1:8080:8080"
+```
+
+To try all three FHIR releases, run `docker compose up --build` from the repository root. The repository’s [compose.yaml](compose.yaml) builds from source and runs independent servers for STU3 on port 8081, R4 on 8082 and R5 on 8083.
 
 ### Go
 
-With Go 1.27.0 or newer, install and run the CLI.
+With Go 1.27.0 or newer, install and run the CLI from the repository root.
 
 ```sh
 go install ./cmd/devfhir
@@ -61,7 +72,8 @@ Pass a YAML file at startup with `go run ./cmd/devfhir -config config.example.ya
 
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 \
-  -v "$PWD/config.example.yaml:/config.yaml:ro" devfhir -config /config.yaml
+  -v "$PWD/config.example.yaml:/config.yaml:ro" \
+  ghcr.io/nollidnosnhoj/devfhir:latest -config /config.yaml
 ```
 
 The [example configuration](config.example.yaml) has three optional sections.
