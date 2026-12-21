@@ -2,9 +2,9 @@ package devfhir
 
 import (
 	"context"
-	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -44,6 +44,31 @@ func TestReleases(t *testing.T) {
 		}
 	}
 }
+
+func TestConfiguredQuery(t *testing.T) {
+	for version := range versions {
+		t.Run(version, func(t *testing.T) {
+			s, err := NewWithVersion(version)
+			if err != nil {
+				t.Fatal(err)
+			}
+			s.ConfiguredQueries["remote-patients"] = Query{
+				Type: "Patient", Params: map[string]string{"active": "true"}, Rename: map[string]string{"surname": "family"},
+			}
+			testutil.Call(t, s, "POST", "/Patient", `{"resourceType":"Patient","active":true,"name":[{"family":"Doe"}]}`, 201)
+			want := testutil.Call(t, s, "GET", "/Patient?active=true&family=Doe", "", 200)
+			for _, path := range []string{"/Patient?_query=remote-patients&surname=Doe", "/Patient?_query=remote-patients&surname=Doe&active=false"} {
+				got := testutil.Call(t, s, "GET", path, "", 200)
+				if !reflect.DeepEqual(got, want) {
+					t.Fatalf("%s: got %v, want %v", path, got, want)
+				}
+			}
+			testutil.Call(t, s, "GET", "/Observation?_query=remote-patients&surname=Doe", "", 400)
+			testutil.Call(t, s, "GET", "/Patient?_query=remote-patients?surname=Doe", "", 400)
+		})
+	}
+}
+
 func TestNamed(t *testing.T) {
 	s := New()
 	s.ConfiguredQueries["active"] = Query{Type: "Patient", Params: map[string]string{"active": "true"}, Rename: map[string]string{"surname": "family"}}
@@ -58,19 +83,6 @@ func TestNamed(t *testing.T) {
 		if b["total"] != float64(1) || b["entry"].([]any)[0].(Resource)["resource"].(Resource)["active"] != true {
 			t.Fatal(b)
 		}
-	}
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.String() != "/Patient?active=true&family=Lee" {
-			t.Error(r.URL)
-		}
-		send(w, 200, Resource{"resourceType": "Bundle", "type": "searchset", "total": 7})
-	}))
-	defer upstream.Close()
-	cfg := s.ConfiguredQueries["active"]
-	cfg.Endpoint = upstream.URL + "/Patient"
-	s.ConfiguredQueries["remote"] = cfg
-	if testutil.Call(t, s, "GET", "/Patient?_query=remote&surname=Lee", "", 200)["total"] != float64(7) {
-		t.Fatal("proxy")
 	}
 	for _, q := range []string{"_query=unknown", "_count=-1", "bad=foo", "family:bad=x"} {
 		testutil.Call(t, s, "GET", "/Patient?"+q, "", 400)

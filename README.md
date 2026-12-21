@@ -255,22 +255,21 @@ For custom checks, assign an implementation of `devfhir.Validator` to `s.Validat
 
 ## Named queries
 
-The optional JSON file maps names to query definitions. The supplied active-patients query maps surname to family and fixes active to true. Unmapped parameters pass through. Fixed parameters replace caller values with the same key. Local result links expose the effective search. Avoid putting secrets in parameters.
-
-To proxy a query, add an endpoint pointing at a trusted type search URL. For example, a second local server on port 8081 could receive this query.
+The optional JSON file maps names to local searches. Each query runs against this server’s in-memory resources. For example, this definition uses the same mapping as `active-patients` in `queries.json`.
 
 ```json
 {
   "remote-patients": {
     "type": "Patient",
-    "endpoint": "http://127.0.0.1:8081/Patient",
     "params": {"active": "true"},
     "rename": {"surname": "family"}
   }
 }
 ```
 
-The proxy sends a GET with the mapped parameters. Query keys already present in the endpoint take precedence. It returns the upstream JSON and status, including upstream paging URLs. It does not forward inbound credentials or follow redirects. Choose an upstream compatible with the configured release. The default timeout is 10 seconds and the response limit is 16 MiB.
+`GET /Patient?_query=remote-patients&surname=Doe` runs the same search as `GET /Patient?active=true&family=Doe`.
+
+The request type must match `type`. Keys in `rename` are translated first. Other parameters pass through. Fixed `params` then override caller values. Bundle links show the effective search, so avoid putting secrets in parameters. The CLI rejects unknown query fields, including `endpoint`.
 
 ### Go handlers
 

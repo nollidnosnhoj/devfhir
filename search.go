@@ -1,9 +1,7 @@
 package devfhir
 
 import (
-	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"sort"
@@ -11,13 +9,12 @@ import (
 	"strings"
 )
 
-// Query describes a local search or an upstream FHIR type search URL.
+// Query describes a named search on this server.
 // Fixed parameters override caller values. Rename maps public names to search keys.
 type Query struct {
-	Type     string            `json:"type"`
-	Endpoint string            `json:"endpoint,omitempty"`
-	Params   map[string]string `json:"params,omitempty"`
-	Rename   map[string]string `json:"rename,omitempty"`
+	Type   string            `json:"type"`
+	Params map[string]string `json:"params,omitempty"`
+	Rename map[string]string `json:"rename,omitempty"`
 }
 
 func (s *Server) search(w http.ResponseWriter, r *http.Request, typ, base string) {
@@ -56,10 +53,6 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, typ, base string
 				params.Set(k, val)
 			}
 			q = params
-			if cfg.Endpoint != "" {
-				s.proxy(w, r, cfg.Endpoint, q)
-				return
-			}
 		}
 	}
 	var includes []include
@@ -165,36 +158,6 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, typ, base string
 	}
 	bundle["link"] = links
 	send(w, 200, bundle)
-}
-
-func (s *Server) proxy(w http.ResponseWriter, r *http.Request, endpoint string, q url.Values) {
-	u, err := url.Parse(endpoint)
-	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
-		fail(w, 502, "Invalid configured endpoint")
-		return
-	}
-	for k, vals := range u.Query() {
-		q[k] = vals
-	}
-	u.RawQuery = q.Encode()
-	req, err := http.NewRequestWithContext(r.Context(), "GET", u.String(), nil)
-	if err != nil {
-		fail(w, 502, "Invalid search request")
-		return
-	}
-	req.Header.Set("Accept", "application/fhir+json")
-	resp, err := s.Client.Do(req)
-	if err != nil {
-		fail(w, 502, "Upstream search failed")
-		return
-	}
-	defer resp.Body.Close()
-	data, err := io.ReadAll(io.LimitReader(resp.Body, 16<<20+1))
-	if err != nil || len(data) > 16<<20 || !json.Valid(data) || resp.StatusCode >= 300 && resp.StatusCode < 400 {
-		fail(w, 502, "Invalid upstream response")
-		return
-	}
-	send(w, resp.StatusCode, json.RawMessage(data))
 }
 
 var common = map[string][]string{"_id": {"token", "id"}, "_lastUpdated": {"date", "meta.lastUpdated"}, "_tag": {"token", "meta.tag"}, "_security": {"token", "meta.security"}, "_profile": {"uri", "meta.profile"}, "_source": {"uri", "meta.source"}, "_language": {"token", "language"}}

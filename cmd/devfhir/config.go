@@ -1,9 +1,11 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"path/filepath"
@@ -111,8 +113,13 @@ func configure(args []string) (*devfhir.Server, string, error) {
 		if err != nil {
 			return nil, "", err
 		}
-		if err = json.Unmarshal(data, &s.ConfiguredQueries); err != nil {
+		decoder := json.NewDecoder(bytes.NewReader(data))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&s.ConfiguredQueries); err != nil {
 			return nil, "", err
+		}
+		if _, err := decoder.Token(); err != io.EOF {
+			return nil, "", fmt.Errorf("unexpected data after query definitions")
 		}
 	}
 	return s, *addr, nil

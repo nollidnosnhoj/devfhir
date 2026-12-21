@@ -102,3 +102,13 @@ func TestPackageSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestRejectQueryEndpoint(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "queries.json")
+	if err := os.WriteFile(path, []byte(`{"remote-patients":{"type":"Patient","endpoint":"http://127.0.0.1/Patient"}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := configure([]string{"-queries", path}); err == nil || !strings.Contains(err.Error(), "endpoint") {
+		t.Fatalf("expected endpoint error, got %v", err)
+	}
+}
