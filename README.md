@@ -95,3 +95,7 @@ Flags override environment variables, which override YAML settings. For example,
 The [CLI](cmd/devfhir/) starts a Go [HTTP handler](server.go) for one FHIR release. Direct requests and [Bundle entries](bundle.go) share the same interaction code. Each instance stores resources and their revisions in Go MemDB.
 
 [Search](search.go) uses the release’s [embedded catalog](catalogs/) to scan resources of the requested type. This keeps setup simple for small datasets. The optional [validation engine](internal/validation/) checks profiles independently of storage. Downloaded packages stay in the local cache across restarts.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
