@@ -19,6 +19,8 @@ curl "$base/Patient/_search" -d 'given=alex&_count=10'
 curl "$base/Patient/p1/_history"
 ```
 
+See the [configuration reference](CONFIGURATION.md) for YAML fields, defaults, command-line flags and environment overrides.
+
 ## Local development with mise
 
 If you use mise, install Go 1.27 and start the server with `config.example.yaml`.

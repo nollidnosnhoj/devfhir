@@ -1,3 +1,4 @@
+# See CONFIGURATION.md for all settings and defaults.
 server:
   fhirVersion: R4
   port: 8080
