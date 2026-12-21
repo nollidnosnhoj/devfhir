@@ -71,3 +71,46 @@ func TestHandlerErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestParamHandler(t *testing.T) {
+	for _, version := range []string{"STU3", "R4", "R5"} {
+		t.Run(version, func(t *testing.T) {
+			s, err := NewWithVersion(version)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for id, active := range map[string]string{"a": "true", "b": "true", "c": "false"} {
+				testutil.Call(t, s, "PUT", "/Patient/"+id, `{"resourceType":"Patient","id":"`+id+`","active":`+active+`}`, 201)
+			}
+			s.ParamQueries["status"] = func(ctx context.Context, typ string, q url.Values) (url.Values, error) {
+				if typ != "Patient" || q.Has("_query") {
+					t.Fatal(typ, q)
+				}
+				if !q.Has("enabled") {
+					return nil, errors.New("missing enabled")
+				}
+				q.Set("active", q.Get("enabled"))
+				q.Del("enabled")
+				q.Set("_sort", "-_id")
+				return q, nil
+			}
+			path := "/Patient?_query=status&enabled=true&_count=1"
+			for i, id := range []string{"b", "a"} {
+				b := testutil.Call(t, s, "GET", path, "", 200)
+				if b["total"] != float64(2) || b["entry"].([]any)[0].(Resource)["resource"].(Resource)["id"] != id {
+					t.Fatal(b)
+				}
+				if i == 0 {
+					path = b["link"].([]any)[1].(Resource)["url"].(string)
+					next, err := url.Parse(path)
+					if err != nil || next.Query().Has("_query") || next.Query().Get("active") != "true" {
+						t.Fatal(path)
+					}
+				}
+			}
+			for _, suffix := range []string{"", "&enabled=true&unknown=x", "&enabled=true&_count=-1"} {
+				testutil.Call(t, s, "GET", "/Patient?_query=status"+suffix, "", 400)
+			}
+		})
+	}
+}

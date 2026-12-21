@@ -13,6 +13,10 @@ import (
 // The database snapshot is scoped to the configured release and handler call.
 type Handler func(ctx context.Context, db *DB, resourceType string, params url.Values) ([]Resource, error)
 
+// ParamHandler returns the complete local search parameters, including result
+// controls. It may edit params in place. The input excludes _query.
+type ParamHandler func(ctx context.Context, resourceType string, params url.Values) (url.Values, error)
+
 // DB provides read-only access to current resources. Returned documents are
 // detached copies so handlers can safely customize their response.
 type DB struct {

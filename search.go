@@ -2,6 +2,7 @@ package devfhir
 
 import (
 	"fmt"
+	"maps"
 	"net/http"
 	"net/url"
 	"sort"
@@ -15,6 +16,16 @@ type Query struct {
 	Type   string            `json:"type"`
 	Params map[string]string `json:"params,omitempty"`
 	Rename map[string]string `json:"rename,omitempty"`
+}
+
+func queryParams(q url.Values) url.Values {
+	params := url.Values{}
+	for k, vals := range q {
+		if k != "_query" {
+			params[k] = append([]string(nil), vals...)
+		}
+	}
+	return params
 }
 
 func (s *Server) search(w http.ResponseWriter, r *http.Request, typ, base string) {
@@ -35,7 +46,14 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, typ, base string
 		}
 		name := names[0]
 		handler = s.Queries[name]
-		if handler == nil {
+		if rewrite := s.ParamQueries[name]; handler == nil && rewrite != nil {
+			params, err := rewrite(r.Context(), typ, queryParams(q))
+			if err != nil {
+				fail(w, 400, err.Error())
+				return
+			}
+			q = params
+		} else if handler == nil {
 			q.Del("_query")
 			cfg, found := s.ConfiguredQueries[name]
 			if !found || cfg.Type != typ {
@@ -106,13 +124,7 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, typ, base string
 	if handler == nil {
 		matches = db.find(typ, q)
 	} else {
-		params := url.Values{}
-		for k, vals := range q {
-			if k != "_query" {
-				params[k] = append([]string(nil), vals...)
-			}
-		}
-		results, err := handler(r.Context(), db, typ, params)
+		results, err := handler(r.Context(), db, typ, queryParams(q))
 		if err != nil {
 			fail(w, 400, err.Error())
 			return
@@ -157,6 +169,7 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request, typ, base string
 			bundle["entry"] = entries
 		}
 		if end < total {
+			q = maps.Clone(q)
 			q.Set("_offset", strconv.Itoa(end))
 			links = append(links, Resource{"relation": "next", "url": base + "?" + q.Encode()})
 		}

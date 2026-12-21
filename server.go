@@ -29,6 +29,7 @@ type Server struct {
 	db                *memdb.MemDB
 	ConfiguredQueries map[string]Query
 	Queries           map[string]Handler
+	ParamQueries      map[string]ParamHandler
 	Client            *http.Client
 }
 
@@ -77,6 +78,7 @@ func NewWithVersion(version string) (*Server, error) {
 		db:                db,
 		ConfiguredQueries: map[string]Query{},
 		Queries:           map[string]Handler{},
+		ParamQueries:      map[string]ParamHandler{},
 		Client: &http.Client{
 			Timeout:       10 * time.Second,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
