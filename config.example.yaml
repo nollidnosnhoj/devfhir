@@ -1,7 +1,14 @@
 server:
   fhirVersion: R4
   port: 8080
-  queries: queries.json
+
+queries:
+  active-patients:
+    type: Patient
+    params:
+      active: "true"
+    rename:
+      surname: family
 
 validation:
   mode: off # off, manual, warn, strict

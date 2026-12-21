@@ -1,11 +1,8 @@
 package main
 
 import (
-	"bytes"
-	"encoding/json"
 	"flag"
 	"fmt"
-	"io"
 	"net"
 	"os"
 	"path/filepath"
@@ -19,7 +16,6 @@ type settings struct {
 	Version string `yaml:"fhirVersion"`
 	Host    string `yaml:"host"`
 	Port    int    `yaml:"port"`
-	Queries string `yaml:"queries"`
 }
 
 func configure(args []string) (*devfhir.Server, string, error) {
@@ -27,7 +23,6 @@ func configure(args []string) (*devfhir.Server, string, error) {
 	path := flags.String("config", "", "server YAML configuration file")
 	addr := flags.String("addr", "", "listen address (default 127.0.0.1:8080)")
 	version := flags.String("fhir-version", "", "FHIR release (STU3, R4 or R5, default R4)")
-	queries := flags.String("queries", "", "named query JSON file")
 	if err := flags.Parse(args); err != nil {
 		return nil, "", err
 	}
@@ -35,7 +30,8 @@ func configure(args []string) (*devfhir.Server, string, error) {
 		return nil, "", fmt.Errorf("unexpected argument %q", flags.Arg(0))
 	}
 	cfg := struct {
-		Server     settings `yaml:"server"`
+		Server     settings                 `yaml:"server"`
+		Queries    map[string]devfhir.Query `yaml:"queries"`
 		Validation struct {
 			devfhir.ValidationOptions `yaml:",inline"`
 			devfhir.PackageConfig     `yaml:",inline"`
@@ -65,11 +61,8 @@ func configure(args []string) (*devfhir.Server, string, error) {
 		c.Host = host
 	}
 	flags.Visit(func(f *flag.Flag) {
-		switch f.Name {
-		case "fhir-version":
+		if f.Name == "fhir-version" {
 			c.Version = *version
-		case "queries":
-			c.Queries = *queries
 		}
 	})
 	if *addr == "" {
@@ -108,19 +101,8 @@ func configure(args []string) (*devfhir.Server, string, error) {
 	default:
 		return nil, "", fmt.Errorf("invalid validation.mode %q", v.Mode)
 	}
-	if c.Queries != "" {
-		data, err := os.ReadFile(c.Queries)
-		if err != nil {
-			return nil, "", err
-		}
-		decoder := json.NewDecoder(bytes.NewReader(data))
-		decoder.DisallowUnknownFields()
-		if err := decoder.Decode(&s.ConfiguredQueries); err != nil {
-			return nil, "", err
-		}
-		if _, err := decoder.Token(); err != io.EOF {
-			return nil, "", fmt.Errorf("unexpected data after query definitions")
-		}
+	if cfg.Queries != nil {
+		s.ConfiguredQueries = cfg.Queries
 	}
 	return s, *addr, nil
 }

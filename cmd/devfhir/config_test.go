@@ -17,7 +17,17 @@ func TestConfigure(t *testing.T) {
 	}
 	dir := t.TempDir()
 	path := filepath.Join(dir, "server.yaml")
-	if err := os.WriteFile(path, []byte("server:\n  fhirVersion: stu3\n  port: 8090\n  queries: ../../queries.json\n"), 0600); err != nil {
+	if err := os.WriteFile(path, []byte(`server:
+  fhirVersion: stu3
+  port: 8090
+queries:
+  active-patients:
+    type: Patient
+    params:
+      active: "true"
+    rename:
+      surname: family
+`), 0600); err != nil {
 		t.Fatal(err)
 	}
 	check := func(version, addr string, args ...string) {
@@ -29,8 +39,11 @@ func TestConfigure(t *testing.T) {
 		if s.Version() != version || got != addr {
 			t.Fatalf("got %s at %s", s.Version(), got)
 		}
-		if len(args) > 0 && s.ConfiguredQueries["active-patients"].Type != "Patient" {
-			t.Fatal("missing queries")
+		if len(args) > 0 {
+			q := s.ConfiguredQueries["active-patients"]
+			if q.Type != "Patient" || q.Params["active"] != "true" || q.Rename["surname"] != "family" {
+				t.Fatalf("unexpected query: %+v", q)
+			}
 		}
 	}
 	check("R4", "127.0.0.1:8080")
@@ -104,11 +117,15 @@ func TestPackageSettings(t *testing.T) {
 }
 
 func TestRejectQueryEndpoint(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "queries.json")
-	if err := os.WriteFile(path, []byte(`{"remote-patients":{"type":"Patient","endpoint":"http://127.0.0.1/Patient"}}`), 0600); err != nil {
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	if err := os.WriteFile(path, []byte(`queries:
+  remote-patients:
+    type: Patient
+    endpoint: http://127.0.0.1/Patient
+`), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := configure([]string{"-queries", path}); err == nil || !strings.Contains(err.Error(), "endpoint") {
+	if _, _, err := configure([]string{"-config", path}); err == nil || !strings.Contains(err.Error(), "endpoint") {
 		t.Fatalf("expected endpoint error, got %v", err)
 	}
 }

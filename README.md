@@ -3,7 +3,7 @@
 A Go 1.27.0+ JSON FHIR server for small, synthetic test datasets. Run from this directory.
 
 ```sh
-go run ./cmd/devfhir -queries queries.json
+go run ./cmd/devfhir -config config.example.yaml
 ```
 
 The default listener is 127.0.0.1:8080. Use `-addr` to change it. There is no authentication or TLS. Keep this server local and use synthetic data only. Go MemDB stores all documents and revisions in memory until the process exits. Searches scan the selected resource type.
@@ -47,10 +47,9 @@ Each command starts a separate server. Run one at a time on the default port. Th
 server:
   fhirVersion: R4
   port: 8080
-  queries: queries.json
 ```
 
-Optional `server.host` defaults to 127.0.0.1. `DEVFHIR_HOST` overrides it and `-addr` overrides both host and port. `-queries` overrides the query file path. Relative query file paths resolve from the working directory. Restarting to change releases clears the in-memory data.
+Optional `server.host` defaults to 127.0.0.1. `DEVFHIR_HOST` overrides it and `-addr` overrides both host and port. Restarting to change releases clears the in-memory data.
 
 In Go, use `devfhir.New()` for R4 or `s, err := devfhir.NewWithVersion("R5")` for an explicit release. Each server owns its database and decodes only its selected catalog. Use `s.Version()` or `db.Version()` to read the release name. Remove the old release argument from query handlers.
 
@@ -67,7 +66,7 @@ The image runs as UID 65532. Named query configuration stays outside the image. 
 
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 \
-  -v "$PWD/queries.json:/queries.json:ro" devfhir -queries /queries.json
+  -v "$PWD/config.example.yaml:/config.yaml:ro" devfhir -config /config.yaml
 ```
 
 To run all three releases together, use `docker compose up --build`. The included Compose file binds STU3 to localhost port 8081, R4 to 8082 and R5 to 8083. Each instance has independent data and serves the same paths, such as `/Patient` and `/metadata`.
@@ -255,19 +254,19 @@ For custom checks, assign an implementation of `devfhir.Validator` to `s.Validat
 
 ## Named queries
 
-The optional JSON file maps names to local searches. Each query runs against this server’s in-memory resources. For example, this definition uses the same mapping as `active-patients` in `queries.json`.
+Define named searches in the optional top-level `queries` section of the YAML file passed to `-config`. Each query searches this server’s in-memory resources. The following example is included in `config.example.yaml`.
 
-```json
-{
-  "remote-patients": {
-    "type": "Patient",
-    "params": {"active": "true"},
-    "rename": {"surname": "family"}
-  }
-}
+```yaml
+queries:
+  active-patients:
+    type: Patient
+    params:
+      active: "true"
+    rename:
+      surname: family
 ```
 
-`GET /Patient?_query=remote-patients&surname=Doe` runs the same search as `GET /Patient?active=true&family=Doe`.
+`GET /Patient?_query=active-patients&surname=Doe` runs the same search as `GET /Patient?active=true&family=Doe`.
 
 The request type must match `type`. Keys in `rename` are translated first. Other parameters pass through. Fixed `params` then override caller values. Bundle links show the effective search, so avoid putting secrets in parameters. The CLI rejects unknown query fields, including `endpoint`.
 
