@@ -125,7 +125,20 @@ All keys below belong under `validation`. Lists and maps default to empty.
 | `dynamic` | Default `false`. Let trusted clients register, change and delete definitions through resource writes. Changes last until restart. |
 | `fhirPath` | Default `false`. Evaluate supported FHIRPath constraints in native profiles. |
 
-Loading a profile makes it available for selection. To apply it, use `profiles`, the resource’s `meta.profile`, or the `profile` parameter on `$validate`. All selected profiles apply together. See [profile validation](README.md#profile-validation) for requests and responses.
+Loading a profile makes it available for selection. To apply it, use `profiles`, the resource’s `meta.profile`, or the `profile` parameter on `$validate`. All selected profiles apply together.
+
+#### Profile validation
+
+With the strict configuration above, the sample profile requires a family name on every Patient name. Try a resource that lacks a family name. The first request checks it without storing it. The second attempts a write.
+
+```sh
+base=http://127.0.0.1:8080
+patient='{"resourceType":"Patient","active":true,"name":[{"given":["Alex"]}]}'
+curl -i "$base/Patient/\$validate" -H 'Content-Type: application/fhir+json' -d "$patient"
+curl -i "$base/Patient" -H 'Content-Type: application/fhir+json' -d "$patient"
+```
+
+Expect HTTP 200 with an OperationOutcome from `$validate` and HTTP 422 from the rejected write. Neither request saves the Patient.
 
 ### Packages and services
 
@@ -140,4 +153,11 @@ These keys also belong under `validation`. No package downloads or service calls
 | `terminologyServer` | Unset | FHIR base URL for code validation when local expansion is incomplete. |
 | `externalValidator` | Unset | FHIR base URL that receives the entire submitted resource for validation. |
 
-Use only trusted services for the selected release. With `externalValidator`, omit `directories`, `packages`, `supportedProfiles` and `terminologyServer`, and leave `dynamic` and `fhirPath` disabled. See [optional FHIR services](README.md#optional-fhir-services) for service requirements.
+Use only trusted services for the selected release. With `externalValidator`, omit `directories`, `packages`, `supportedProfiles` and `terminologyServer`, and leave `dynamic` and `fhirPath` disabled.
+
+#### Optional FHIR services
+
+Both clients use FHIR JSON, refuse redirects and limit responses to 4 MiB. A failed service call blocks writes in both `warn` and `strict` modes.
+
+- **Terminology fallback** sends a Parameters resource to `POST /ValueSet/$validate-code` when a required or extensible binding cannot be expanded locally. The request includes the ValueSet URL, optional version and submitted code, Coding or CodeableConcept. The service must return a boolean `result`.
+- **External validation** sends the entire resource to `POST /Type/$validate` once per selected profile, or once if none was selected. The service manages its own profiles and terminology and must return HTTP 200 with an OperationOutcome. Never point it back to the calling server.
