@@ -121,19 +121,7 @@ The optional `enabled: false` disables validation regardless of mode. With `enab
 
 ### Implementation guide packages
 
-Run the [US Core example](examples/us-core.yaml) from the repository root. This enables strict Patient validation for R4 and downloads US Core 6.1.0 and its dependencies on first startup. Allow about 540 MiB of disk space for this example. The default configuration downloads nothing.
-
-```sh
-go run ./cmd/devfhir -config examples/us-core.yaml
-```
-
-From another terminal, try a Patient with an invalid gender code. The OperationOutcome should include a `code-invalid` issue.
-
-```sh
-curl -i 'http://127.0.0.1:8080/Patient/$validate' \
-  -H 'Content-Type: application/fhir+json' \
-  -d '{"resourceType":"Patient","identifier":[{"system":"urn:test","value":"123"}],"name":[{"family":"Lee"}],"gender":"invalid"}'
-```
+See the [examples directory](examples/) for sample configurations and profiles. The default configuration downloads no packages.
 
 Set these options under `validation`.
 
@@ -146,59 +134,13 @@ Set these options under `validation`.
 
 The loader downloads each missing package once, checks its manifest, and indexes conformance resources on disk. Local files take precedence over packages. Explicit packages take precedence over transitive dependencies. The first matching canonical wins within each level. A versioned canonical selects that specific resource version. Profiles configured as defaults and local profiles compile at startup. Other package profiles compile on first use. Requests never fetch a profile URL. Keep the cache accessible while the server runs.
 
-For Docker, mount the configuration read-only and persist the writable cache between runs.
+For Docker, save your package configuration as `config.yaml`, mount it read-only and persist the writable cache between runs.
 
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 \
-  -v "$PWD/examples/us-core.yaml:/config.yaml:ro" \
+  -v "$PWD/config.yaml:/config.yaml:ro" \
   -v devfhir-cache:/cache devfhir -config /config.yaml
 ```
-
-### ANW network scenarios
-
-Run `go run ./cmd/devfhir -config examples/anw-network.yaml` for an in-memory STU3 endpoint at `http://127.0.0.1:8080/fhir`. Check `GET /fhir/metadata` and POST transaction bundles to `/fhir`. The [network configuration](examples/anw-network.yaml) generates UUIDv4 resource IDs, leaves validation off and requires no profile packages.
-
-The scenario query `GET /fhir/Patient?_id=p&_include=PractitionerRole:organization` includes the patient's general practitioners, the roles referenced by the Dutch practitioner-role extension and their organizations. This expansion applies only when configured. The Nuts proxy handles authorization and removes `_query=ANW-zorg` from list requests.
-
-For Aspire, enable [OpenTelemetry tracing](CONFIGURATION.md#opentelemetry-tracing) with the scenario's OTLP environment variables. The executable exports HTTP server spans directly.
-
-Strict profile checks accept the Dutch name assembly extension with `valueCode: NL4`. The network fixtures still need vital-sign categories and quantity units, the ZIB height coding and allergy manifestations from the bound ValueSet before a strict seed can complete.
-
-### Dutch ANW Bronhouder v1.1.0
-
-Run `go run ./cmd/devfhir -config examples/anw.yaml` for the [ANW Bronhouder capability statement](https://nuts-foundation.github.io/nl-anw-ig/en/CapabilityStatement-ANWBronhouderCapabilityStatement-v1.1.0.html). This statement uses FHIR STU3 (3.0.2). The [example configuration](examples/anw.yaml) loads all 12 profile URLs at startup and advertises them in `GET /metadata` under `profile`.
-
-- Ten Nictiz definitions come from [ZIB 2017 version 2.4.0](https://simplifier.net/packages/nictiz.fhir.nl.stu3.zib2017/2.4.0). Its manifest lists 3.0.1 and its definitions use 3.0.2. This version includes the practitioner-role extension needed by the profiles.
-- The two Nuts definitions are local test profiles. [Nursing report](examples/anw/nursing-report.json) models the fixed status, SNOMED coding, title extension, subject, date, performer and string value from the [published nursing report](https://simplifier.net/anw/nl-core-nursingreport). [Time registration](examples/anw/time-charge.json) applies the four mandatory fields in the [ANW time-registration guide](https://github.com/nuts-foundation/nl-anw-ig/blob/main/input/pagecontent/technical-implementation-time-registration.md). Use the [STU3 occurrence choice](https://hl7.org/fhir/STU3/chargeitem.html), for example `occurrenceDateTime`. The guide's example spells it `occurence`.
-
-Set `meta.profile` on writes to select a profile for strict validation and make the resource searchable by that URL. The STU3 `validation.supportedProfiles` list advertises alternatives. Only `validation.profiles` applies mandatory defaults to every resource of a type. For example, a pulse rate and a blood pressure are both Observations with different constraints.
-
-```sh
-curl -G http://127.0.0.1:8080/Observation \
-  --data-urlencode 'patient=test' \
-  --data-urlencode '_profile=http://nictiz.nl/fhir/StructureDefinition/zib-PulseRate' \
-  --data-urlencode '_sort=-date' --data-urlencode '_count=5'
-```
-
-Run `DEVFHIR_TEST_ANW=1 go test -count=1 ./cmd/devfhir -run TestANW` to test strict writes, profile searches, sorting, paging and Patient and ValueSet reads. This uses the package cache and downloads missing dependencies. The example covers profile testing and does not implement Nuts authorization or certify full ANW conformance.
-
-### Dutch NL Core Patient
-
-Run the [NL Core configuration](examples/nl-core.yaml) to validate R4 Patients against the Nictiz `nl-core-Patient` profile from `nictiz.fhir.nl.r4.nl-core` version `0.12.1-beta.1`.
-
-```sh
-go run ./cmd/devfhir -config examples/nl-core.yaml
-```
-
-A usual name requires a given name. This request reports a missing `Patient.name[0].given`. Sending the same resource to `POST /Patient` returns 422 in strict mode.
-
-```sh
-curl 'http://127.0.0.1:8080/Patient/$validate' \
-  -H 'Content-Type: application/fhir+json' \
-  -d '{"resourceType":"Patient","name":[{"use":"usual"}]}'
-```
-
-Run `DEVFHIR_TEST_NL_CORE=1 go test -count=1 -run '^TestNLCorePatient$' .` to exercise the published package. Set `DEVFHIR_TEST_CACHE` to choose the package cache directory and `DEVFHIR_TEST_OFFLINE=1` to require a populated cache. Ordinary tests use local fixtures.
 
 ### Dynamic registration and FHIRPath
 
@@ -262,7 +204,7 @@ if err != nil {
 s.ValidationMode = devfhir.ValidationStrict
 ```
 
-For packages, call `s.LoadValidation(directories, profiles, devfhir.PackageConfig{Packages: []devfhir.Package{{Name: "hl7.fhir.us.core", Version: "6.1.0"}}})` before serving and check the returned error.
+For packages, call `s.LoadValidation(directories, profiles, devfhir.PackageConfig{Packages: []devfhir.Package{{Name: packageName, Version: packageVersion}}})` before serving and check the returned error.
 
 For custom checks, assign an implementation of `devfhir.Validator` to `s.Validator`, set `s.ValidationMode`, and optionally set `s.Profiles` before serving. Implement `Validate(context.Context, devfhir.Resource, []string) ([]devfhir.Issue, error)`. Treat inputs as read-only and support concurrent calls. Return issues for validation findings and reserve errors for failures to run the checks.
 
