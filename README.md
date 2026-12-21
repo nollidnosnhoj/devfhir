@@ -4,6 +4,10 @@ devfhir is an in-memory JSON FHIR server for local development and integration t
 
 **Keep devfhir on localhost and use synthetic data only.** It has no authentication or TLS.
 
+## Disclaimer
+
+This application was 100% written using AI (Codex). 
+
 ## Quick start
 
 Choose one of the following options to start an R4 server at `http://127.0.0.1:8080`.
